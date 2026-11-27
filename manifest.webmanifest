@@ -1,0 +1,17 @@
+{
+  "name": "Inventario Capi",
+  "short_name": "Inventario",
+  "description": "Inventario del negozio di abbigliamento: taglie, colori, fornitori e foto.",
+  "lang": "it",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f1f3f6",
+  "theme_color": "#2b4cd8",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
