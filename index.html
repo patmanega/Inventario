@@ -283,6 +283,11 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
 .rcol { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
 .reo-line { padding: 0 14px 12px; margin-top: -4px; color: var(--warn); font-size: 0.82rem; font-weight: 600; overflow-wrap: anywhere; }
 .sz-r { box-shadow: 0 0 0 2px var(--warn); }
+.backup { margin-top: 36px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.88rem; display: flex; flex-direction: column; gap: 10px; max-width: 62ch; }
+.backup h2 { font-family: var(--f-display); font-size: 1.1rem; margin: 0; color: var(--fg); }
+.backup p { margin: 0; }
+#export { white-space: nowrap; flex: none; }
+.vh2 { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; padding: 0; border: 0; }
 .footbar { display: flex; justify-content: center; margin-top: 20px; }
 .supbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px; }
 .supchips { display: contents; }
@@ -306,6 +311,17 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
 .photo-row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
 .photo-prev { width: 112px; height: 112px; flex: none; border-radius: 12px; border: 1px dashed var(--line); background: var(--surface-2); display: flex; align-items: center; justify-content: center; overflow: hidden; color: var(--muted); font-size: 0.78rem; font-weight: 600; text-align: center; }
 .photo-prev img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.photo-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+.photo-grid .photo-prev { width: 84px; height: 84px; }
+.ph-cell { position: relative; width: 84px; height: 84px; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); background: var(--surface-2); }
+.ph-cell img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ph-x { position: absolute; top: 3px; right: 3px; width: 28px; height: 28px; border-radius: 50%; border: 0; background: rgba(0, 0, 0, 0.62); color: #fff; font-size: 1.05rem; line-height: 1; cursor: pointer; padding: 0; }
+.photo-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
+#ph-count { color: var(--muted); font-size: 0.8rem; font-weight: 600; }
+.thumb { position: relative; }
+.thumb-n { position: absolute; right: 3px; bottom: 3px; background: rgba(0, 0, 0, 0.66); color: #fff; font-size: 0.68rem; font-weight: 700; border-radius: 8px; padding: 0 5px; line-height: 16px; }
+.lb-nav { display: flex; align-items: center; gap: 16px; color: #fff; font-weight: 600; }
+.tab-ico { display: inline-flex; align-items: center; gap: 4px; }
 .photo-btns { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
 .fld .vh { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; padding: 0; border: 0; }
 .lightbox {
@@ -330,12 +346,6 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
 .sz b { overflow-wrap: anywhere; }
 @media (max-width: 420px) { .fields { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: no-preference) { .item { transition: border-color 0.15s; } }
-
-.backup { margin-top: 36px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.88rem; display: flex; flex-direction: column; gap: 10px; max-width: 62ch; }
-.backup h2 { font-family: var(--f-display); font-size: 1.1rem; margin: 0; color: var(--fg); }
-.backup p { margin: 0; }
-#export { white-space: nowrap; flex: none; }
-.vh2 { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; padding: 0; border: 0; }
 </style>
 </head>
 <body>
@@ -366,17 +376,17 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
   <div class="supbar" id="sups" role="group" aria-label="Fornitori" hidden><div class="supchips" id="sup-chips-f"></div><select id="sup-filter" aria-label="Altri fornitori"></select></div>
 
   <main class="list" id="list"></main>
+  <div class="footbar"><button class="btn btn-ghost" id="trash-open" type="button" hidden>Articoli eliminati</button></div>
 
   <section class="backup" aria-label="Backup dei dati">
     <h2>Backup dei dati</h2>
-    <p>I dati sono salvati su questo dispositivo. Ogni tanto salva un backup e tienilo in File o su iCloud: serve anche per passare i dati a un altro iPhone o iPad.</p>
+    <p>Il backup è un file con tutti gli articoli e le foto. Servono per tenere una copia o per passare i dati tra iPhone, iPad e Windows: salvalo da un dispositivo e ripristinalo sull'altro.</p>
     <div class="acts">
-      <button class="btn" id="bk-save" type="button">Salva backup</button>
+      <button class="btn" id="bk-save" type="button" hidden>Salva backup</button>
       <button class="btn" id="bk-load" type="button">Ripristina backup</button>
     </div>
     <input class="vh2" id="bk-file" type="file" accept="application/json,.json" tabindex="-1" aria-hidden="true">
   </section>
-  <div class="footbar"><button class="btn btn-ghost" id="trash-open" type="button" hidden>Articoli eliminati</button></div>
 </div>
 
 <button class="fab" id="fab" type="button">+ Nuovo articolo</button>
@@ -391,16 +401,14 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
     <div class="fields">
       <div class="fld full">
         <span>Foto</span>
-        <div class="photo-row">
-          <div class="photo-prev" id="ph-prev"><span>Nessuna foto</span></div>
-          <div class="photo-btns">
-            <button type="button" class="btn" id="ph-cam">Scatta foto</button>
-            <button type="button" class="btn" id="ph-lib">Dalla libreria</button>
-            <button type="button" class="btn btn-danger" id="ph-rm" hidden>Rimuovi foto</button>
-          </div>
+        <div class="photo-grid" id="ph-grid"></div>
+        <div class="photo-actions">
+          <button type="button" class="btn" id="ph-cam">Scatta foto</button>
+          <button type="button" class="btn" id="ph-lib">Dalla libreria</button>
+          <span id="ph-count"></span>
         </div>
         <input class="vh" id="file-cam" type="file" accept="image/*" capture="environment" tabindex="-1" aria-hidden="true">
-        <input class="vh" id="file-lib" type="file" accept="image/*" tabindex="-1" aria-hidden="true">
+        <input class="vh" id="file-lib" type="file" accept="image/*" multiple tabindex="-1" aria-hidden="true">
       </div>
       <label class="fld full" for="f-name">Nome articolo
         <input id="f-name" type="text" autocomplete="off" placeholder="Es. Camicia Oxford">
@@ -487,6 +495,7 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
 
 <div class="lightbox" id="lightbox" hidden>
   <img id="lb-img" alt="Foto dell'articolo">
+  <div class="lb-nav" id="lb-nav"><button type="button" class="btn" id="lb-prev" aria-label="Foto precedente">‹</button><span id="lb-n"></span><button type="button" class="btn" id="lb-next" aria-label="Foto successiva">›</button></div>
   <button type="button" class="btn">Chiudi</button>
 </div>
 
@@ -561,6 +570,7 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
   }
   function newId() { return 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); }
 
+  var OUTI = '<svg class="star" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M5.6 5.6l12.8 12.8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
   var STAR = '<svg class="star" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>';
   function rcOf(it) {
     if (!it.reorder || it.set !== 'uni' || !Array.isArray(it.reorderColors)) return [];
@@ -604,7 +614,8 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
   /* ---------- salvataggio ---------- */
   function fail(e) {
     var code = e && e.code;
-    if ((e && e.name === 'QuotaExceededError') || code === 'quota_exceeded') toast('Spazio esaurito: elimina qualche articolo o foto.');
+    if (code === 'invalid_argument') toast('Non hai il permesso di modificare questo inventario.');
+    else if ((e && e.name === 'QuotaExceededError') || code === 'quota_exceeded') toast('Spazio esaurito: elimina qualche articolo o foto.');
     else toast('Salvataggio non riuscito. Riprova.');
   }
   function persist(id, data) {
@@ -614,6 +625,21 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
     }).catch(fail);
     writing.set(id, p);
     return p;
+  }
+  var MAXP = 4;
+  function pkey(id, i) { return i ? id + '_' + (i + 1) : id; }
+  function baseOf(k) { return String(k).replace(/_[2-9]$/, ''); }
+  function photosOf(id) {
+    var a = [];
+    for (var i = 0; i < MAXP; i++) { var q = state.photos.get(pkey(id, i)); if (q && validPhoto(q)) a.push(q); }
+    return a;
+  }
+  function setPhotos(id, arr) {
+    for (var i = 0; i < MAXP; i++) {
+      var key = pkey(id, i), n = arr[i];
+      if (n && validPhoto(n)) { if (state.photos.get(key) !== n) { state.photos.set(key, n); persistPhoto(key, n); } }
+      else if (state.photos.has(key)) { state.photos.delete(key); persistPhoto(key, null); }
+    }
   }
   function validPhoto(s) { return typeof s === 'string' && s.indexOf('data:image/jpeg;base64,') === 0; }
   function persistPhoto(id, data) {
@@ -730,82 +756,6 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
       };
     });
   }
-
-  /* ---------- file e backup ---------- */
-  function saveFile(name, type, content) {
-    var blob = new Blob([content], { type: type });
-    function download() {
-      var a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = name;
-      document.body.appendChild(a);
-      a.click();
-      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
-      toast('File salvato');
-    }
-    var file = null;
-    try { file = new File([blob], name, { type: type }); } catch (e) {}
-    if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
-      navigator.share({ files: [file], title: name }).catch(function (e) {
-        if (e && e.name === 'AbortError') return;
-        download();
-      });
-    } else {
-      download();
-    }
-  }
-  function today() { return new Date().toLocaleDateString('sv-SE'); }
-  function saveBackup() {
-    var items = {}, photos = {};
-    state.items.forEach(function (it, id) { items[id] = it; });
-    state.photos.forEach(function (p, id) { if (state.items.has(id)) photos[id] = p; });
-    var json = JSON.stringify({ app: 'inventario-capi', version: 1, exported: new Date().toISOString(), items: items, photos: photos });
-    saveFile('backup-inventario-' + today() + '.json', 'application/json', json);
-  }
-  function cleanItem(v) {
-    if (!v || typeof v !== 'object' || typeof v.name !== 'string' || !v.sizes || typeof v.sizes !== 'object') return null;
-    var sizes = {};
-    Object.keys(v.sizes).slice(0, 60).forEach(function (k) {
-      var n = Number(v.sizes[k]);
-      sizes[String(k).slice(0, 40)] = isFinite(n) && n >= 0 ? Math.floor(n) : 0;
-    });
-    if (!Object.keys(sizes).length) return null;
-    function t(x, n) { return String(x == null ? '' : x).slice(0, n); }
-    function num(x) { var n = Number(x); return isFinite(n) && n >= 0 ? n : 0; }
-    return {
-      name: t(v.name, 200), sku: t(v.sku, 60), cat: t(v.cat, 60), color: t(v.color, 200), supplier: t(v.supplier, 120), note: t(v.note, 1000),
-      price: num(v.price), cost: num(v.cost), reorder: !!v.reorder, priority: !!v.reorder && !!v.priority, reorderColors: (v.reorder && Array.isArray(v.reorderColors)) ? v.reorderColors.slice(0, 60).map(function (k) { return String(k).slice(0, 40); }) : [], used: num(v.used), set: SETS[v.set] ? v.set : 'uni',
-      sizes: sizes, updated: num(v.updated) || Date.now()
-    };
-  }
-  function restoreBackup(file) {
-    var r = new FileReader();
-    r.onerror = function () { toast('Non riesco a leggere il file.'); };
-    r.onload = function () {
-      var d;
-      try { d = JSON.parse(r.result); } catch (e) { toast('File non valido.'); return; }
-      if (!d || typeof d !== 'object' || !d.items || typeof d.items !== 'object') { toast('Questo file non è un backup dell’inventario.'); return; }
-      var n = 0, kept = 0;
-      Object.keys(d.items).forEach(function (id) {
-        if (!/^[A-Za-z0-9_-]{1,40}$/.test(id)) return;
-        var it = cleanItem(d.items[id]);
-        if (!it) return;
-        var cur = state.items.get(id);
-        if (cur && (Number(cur.updated) || 0) >= it.updated) { kept++; return; }
-        cancelPending(id);
-        state.items.set(id, it);
-        persist(id, it);
-        n++;
-        var ph = d.photos && d.photos[id];
-        if (validPhoto(ph) && ph.length < 400000) { state.photos.set(id, ph); persistPhoto(id, ph); }
-      });
-      render();
-      var msg = n ? 'Aggiornati ' + n + (n === 1 ? ' articolo' : ' articoli') : (kept ? 'Nessuna novità: hai già i dati più recenti.' : 'Nessun articolo trovato nel file.');
-      if (n && kept) msg += ' (' + kept + ' già aggiornati)';
-      toast(msg);
-    };
-    r.readAsText(file);
-  }
   function onItems(map) {
     pending.forEach(function (p, id) { map.set(id, p.data); });
     state.items = map;
@@ -879,12 +829,13 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
     arr.slice(10).forEach(function (x) { state.trash.delete(x.id); persistTrash(x.id, null); });
   }
   function removeItem(id) {
-    var item = state.items.get(id), photo = state.photos.get(id), keep = !!item && !item.ex;
+    var item = state.items.get(id), keep = !!item && !item.ex, tph = [], tsum = 0;
+    photosOf(id).forEach(function (q) { if (tsum + q.length <= 700000) { tph.push(q); tsum += q.length; } });
     cancelPending(id);
     if (keep) {
       var entry = {
         item: clone(item),
-        photo: (photo && validPhoto(photo) && photo.length < 230000) ? photo : null,
+        photos: tph,
         deletedAt: Date.now()
       };
       state.trash.set(id, entry);
@@ -894,7 +845,7 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
     state.items.delete(id);
     expanded.delete(id);
     persist(id, null);
-    if (state.photos.has(id)) { state.photos.delete(id); persistPhoto(id, null); }
+    setPhotos(id, []);
     confirmDel = null;
     render();
     if (keep) toast('Articolo eliminato', 'Annulla', function () { restoreTrash(id); });
@@ -907,7 +858,7 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
     it.updated = Date.now();
     state.items.set(id, it);
     persist(id, it);
-    if (e.photo && validPhoto(e.photo)) { state.photos.set(id, e.photo); persistPhoto(id, e.photo); }
+    setPhotos(id, (e.photos && e.photos.length) ? e.photos : (e.photo ? [e.photo] : []));
     state.trash.delete(id);
     persistTrash(id, null);
     render();
@@ -978,6 +929,100 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
     saveFile('inventario-' + today() + '.csv', 'text/csv;charset=utf-8', csv);
   }
 
+  function today() { return new Date().toLocaleDateString('sv-SE'); }
+  function saveFile(name, type, content) {
+    var blob = new Blob([content], { type: type });
+    function download() {
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+      toast('File salvato');
+    }
+    var touch = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (touch) {
+      var file = null;
+      try { file = new File([blob], name, { type: type }); } catch (e) {}
+      if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+        navigator.share({ files: [file], title: name }).catch(function (e) {
+          if (e && e.name === 'AbortError') return;
+          download();
+        });
+        return;
+      }
+      download();
+      return;
+    }
+    if (window.showSaveFilePicker) {
+      var ext = (name.match(/\.[a-z0-9]+$/i) || ['.txt'])[0], accept = {};
+      accept[type.split(';')[0]] = [ext];
+      window.showSaveFilePicker({ suggestedName: name, types: [{ description: ext === '.json' ? 'Backup inventario' : 'File CSV', accept: accept }] })
+        .then(function (h) { return h.createWritable().then(function (w) { return w.write(blob).then(function () { return w.close(); }); }); })
+        .then(function () { toast('File salvato'); })
+        .catch(function (e) {
+          if (e && e.name === 'AbortError') return;
+          download();
+        });
+      return;
+    }
+    download();
+  }
+  function saveBackup() {
+    var items = {}, photos = {};
+    state.items.forEach(function (it, id) { items[id] = it; });
+    state.photos.forEach(function (p, k) { if (state.items.has(baseOf(k))) photos[k] = p; });
+    var json = JSON.stringify({ app: 'inventario-capi', version: 1, exported: new Date().toISOString(), items: items, photos: photos });
+    saveFile('backup-inventario-' + today() + '.json', 'application/json', json);
+  }
+  function cleanItem(v) {
+    if (!v || typeof v !== 'object' || typeof v.name !== 'string' || !v.sizes || typeof v.sizes !== 'object') return null;
+    var sizes = {};
+    Object.keys(v.sizes).slice(0, 60).forEach(function (k) {
+      var n = Number(v.sizes[k]);
+      sizes[String(k).slice(0, 40)] = isFinite(n) && n >= 0 ? Math.floor(n) : 0;
+    });
+    if (!Object.keys(sizes).length) return null;
+    function t(x, n) { return String(x == null ? '' : x).slice(0, n); }
+    function num(x) { var n = Number(x); return isFinite(n) && n >= 0 ? n : 0; }
+    return {
+      name: t(v.name, 200), sku: t(v.sku, 60), cat: t(v.cat, 60), color: t(v.color, 200), supplier: t(v.supplier, 120), note: t(v.note, 1000),
+      price: num(v.price), cost: num(v.cost), reorder: !!v.reorder, priority: !!v.reorder && !!v.priority,
+      reorderColors: (v.reorder && Array.isArray(v.reorderColors)) ? v.reorderColors.slice(0, 60).map(function (k) { return String(k).slice(0, 40); }) : [],
+      used: num(v.used), set: SETS[v.set] ? v.set : 'uni', sizes: sizes, updated: num(v.updated) || Date.now()
+    };
+  }
+  function restoreBackup(file) {
+    var r = new FileReader();
+    r.onerror = function () { toast('Non riesco a leggere il file.'); };
+    r.onload = function () {
+      var d;
+      try { d = JSON.parse(r.result); } catch (e) { toast('File non valido.'); return; }
+      if (!d || typeof d !== 'object' || !d.items || typeof d.items !== 'object') { toast('Questo file non è un backup dell’inventario.'); return; }
+      var n = 0, kept = 0;
+      Object.keys(d.items).forEach(function (id) {
+        if (!/^[A-Za-z0-9_-]{1,40}$/.test(id)) return;
+        var it = cleanItem(d.items[id]);
+        if (!it) return;
+        var cur = state.items.get(id);
+        if (cur && (Number(cur.updated) || 0) >= it.updated) { kept++; return; }
+        cancelPending(id);
+        state.items.set(id, it);
+        persist(id, it);
+        n++;
+        var arr = [];
+        for (var pi = 0; pi < MAXP; pi++) { var ph = d.photos && d.photos[pkey(id, pi)]; if (validPhoto(ph) && ph.length < 400000) arr.push(ph); }
+        if (arr.length) setPhotos(id, arr);
+      });
+      render();
+      var msg = n ? 'Aggiornati ' + n + (n === 1 ? ' articolo' : ' articoli') : (kept ? 'Nessuna novità: hai già i dati più recenti.' : 'Nessun articolo trovato nel file.');
+      if (n && kept) msg += ' (' + kept + ' già aggiornati)';
+      toast(msg);
+    };
+    r.readAsText(file);
+  }
+
   /* ---------- schermata di modifica ---------- */
   function readGrid() {
     var out = {};
@@ -996,12 +1041,16 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
         '<input class="qi" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" data-size="' + esc(s) + '" placeholder="–" value="' + esc(v) + '"></label>';
     }).join('');
   }
-  var draftPhoto = null, photoDirty = false;
+  var draftPhotos = [], photoDirty = false;
   function renderPhotoField() {
-    var p = $('ph-prev');
-    if (draftPhoto && validPhoto(draftPhoto)) p.innerHTML = '<img alt="Anteprima della foto" src="' + esc(draftPhoto) + '">';
-    else p.innerHTML = '<span>Nessuna foto</span>';
-    $('ph-rm').hidden = !(draftPhoto && validPhoto(draftPhoto));
+    var g = $('ph-grid');
+    g.innerHTML = draftPhotos.map(function (q, i) {
+      return '<div class="ph-cell"><img alt="Foto ' + (i + 1) + '" src="' + esc(q) + '"><button type="button" class="ph-x" data-phrm="' + i + '" aria-label="Rimuovi la foto ' + (i + 1) + '">×</button></div>';
+    }).join('') || '<div class="photo-prev"><span>Nessuna foto</span></div>';
+    var full = draftPhotos.length >= MAXP;
+    $('ph-cam').hidden = full;
+    $('ph-lib').hidden = full;
+    $('ph-count').textContent = draftPhotos.length + ' / ' + MAXP + ' foto';
   }
   function processImage(file) {
     return new Promise(function (resolve, reject) {
@@ -1026,16 +1075,18 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
     });
   }
   function onPhotoFile(e) {
-    var f = e.target.files && e.target.files[0];
+    var fs = Array.prototype.slice.call(e.target.files || []);
     e.target.value = '';
-    if (!f) return;
+    if (!fs.length) return;
+    fs = fs.slice(0, MAXP - draftPhotos.length);
+    if (!fs.length) { showErr('Massimo ' + MAXP + ' foto per articolo.'); return; }
     $('f-err').textContent = '';
-    $('ph-prev').innerHTML = '<span>Elaboro la foto…</span>';
-    processImage(f).then(function (d) {
-      draftPhoto = d;
-      photoDirty = true;
-      renderPhotoField();
-    }).catch(function () {
+    $('ph-count').textContent = 'Elaboro…';
+    fs.reduce(function (pr, f) {
+      return pr.then(function () {
+        return processImage(f).then(function (d) { draftPhotos.push(d); photoDirty = true; renderPhotoField(); });
+      });
+    }, Promise.resolve()).catch(function () {
       renderPhotoField();
       showErr('Non riesco a leggere la foto. Prova con un’altra.');
     });
@@ -1199,7 +1250,7 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
     var known = {};
     CATS.concat(allEntries().map(function (e) { return e.it.cat; })).forEach(function (c) { if (c) known[c] = 1; });
     $('cat-list').innerHTML = Object.keys(known).sort().map(function (c) { return '<option value="' + esc(c) + '"></option>'; }).join('');
-    draftPhoto = it ? (state.photos.get(id) || null) : null;
+    draftPhotos = it ? photosOf(id) : [];
     photoDirty = false;
     renderPhotoField();
     $('color-list').innerHTML = knownColors().map(function (c) { return '<option value="' + esc(c) + '"></option>'; }).join('');
@@ -1259,10 +1310,7 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
     cancelPending(id);
     state.items.set(id, it);
     persist(id, it);
-    if (photoDirty) {
-      if (draftPhoto && validPhoto(draftPhoto)) { state.photos.set(id, draftPhoto); persistPhoto(id, draftPhoto); }
-      else { state.photos.delete(id); persistPhoto(id, null); }
-    }
+    if (photoDirty) setPhotos(id, draftPhotos);
     expanded.add(id);
     closeSheet();
     render();
@@ -1322,8 +1370,8 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
     all.forEach(function (e) { var s = stockStatus(e.it, e.total); if (e.it.reorder) low++; if (e.it.reorder && e.it.priority) pri++; if (s === 'out') out++; });
     var defs = [['all', 'Tutti', all.length], ['reorder', 'Da riordinare', low], ['priority', 'Priorità', pri], ['out', 'Esauriti', out]];
     $('tabs').innerHTML = defs.map(function (d) {
-      var star = d[0] === 'priority';
-      return '<button type="button" class="tab' + (star ? ' tab-star' : '') + '" data-status="' + d[0] + '"' + (star ? ' aria-label="Priorità alta"' : '') + ' aria-pressed="' + (state.status === d[0]) + '">' + (star ? STAR : d[1]) + ' <span class="cnt">' + d[2] + '</span></button>';
+      var ico = d[0] === 'priority' ? STAR : d[0] === 'out' ? OUTI : '';
+      return '<button type="button" class="tab' + (ico ? ' tab-ico' : '') + '" data-status="' + d[0] + '"' + (ico ? ' aria-label="' + (d[0] === 'out' ? 'Esauriti' : 'Priorità alta') + '" title="' + (d[0] === 'out' ? 'Esauriti' : 'Priorità alta') + '"' : '') + ' aria-pressed="' + (state.status === d[0]) + '">' + (ico || d[1]) + ' <span class="cnt">' + d[2] + '</span></button>';
     }).join('');
   }
   function renderCats() {
@@ -1338,6 +1386,13 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
         return '<button type="button" class="chip" data-cat="' + esc(c) + '" aria-pressed="' + (state.cat === c) + '">' + (c ? esc(c) : 'Tutte') + '</button>';
       }).join('');
   }
+  var supPick = {};
+  try { supPick = JSON.parse(localStorage.getItem('inventario-capi-supfilter-v1') || '{}') || {}; } catch (e) { supPick = {}; }
+  function pickSupplier(name) {
+    if (!name) return;
+    supPick[name] = Date.now();
+    try { localStorage.setItem('inventario-capi-supfilter-v1', JSON.stringify(supPick)); } catch (e) {}
+  }
   function renderSups() {
     var seen = {}, last = {};
     state.items.forEach(function (it) {
@@ -1346,7 +1401,7 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
       if (state.status === 'priority' && !(it.reorder && it.priority)) return;
       if (state.status === 'out' && total(it) > 0) return;
       seen[it.supplier] = (seen[it.supplier] || 0) + 1;
-      var t = Math.max(Number(it.used) || 0, Number(it.updated) || 0);
+      var t = Math.max(Number(it.used) || 0, Number(it.updated) || 0, Number(supPick[it.supplier]) || 0);
       if (!last[it.supplier] || t > last[it.supplier]) last[it.supplier] = t;
     });
     var list = Object.keys(seen).sort(function (a, b) { return a.localeCompare(b, 'it'); });
@@ -1374,11 +1429,11 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
     if (it.reorder) pills += '<span class="pill pill-low">Da riordinare</span>';
     if (!pills) pills = '<span class="pill pill-ok">Disponibile</span>';
     var rc = rcOf(it);
-    var pic = state.photos.get(id);
-    var thumb = pic && validPhoto(pic)
-      ? '<button type="button" class="thumb" data-act="zoom" aria-label="Ingrandisci la foto di ' + esc(it.name) + '"><img alt="" src="' + esc(pic) + '"></button>'
+    var pics = photosOf(id), pic = pics[0];
+    var thumb = pic
+      ? '<button type="button" class="thumb" data-act="zoom" aria-label="Ingrandisci la foto di ' + esc(it.name) + '"><img alt="" src="' + esc(pic) + '">' + (pics.length > 1 ? '<span class="thumb-n">' + pics.length + '</span>' : '') + '</button>'
       : '';
-    var meta = [it.cat, it.color].filter(Boolean).map(esc).join(' · ');
+    var meta = [it.supplier, it.color].filter(Boolean).map(esc).join(' · ');
     var chips = sizesOf(it).map(function (s) {
       var q = Number(it.sizes[s]) || 0;
       return '<span class="sz ' + (q === 0 ? 'sz-z' : q <= 1 ? 'sz-l' : '') + (rc.indexOf(s) >= 0 ? ' sz-r' : '') + '"><b>' + esc(sizeLabel(s)) + '</b><i>' + q + '</i></span>';
@@ -1464,8 +1519,7 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
     else if (act === 'new') openSheet(null);
     else if (act === 'examples') loadExamples();
     else if (act === 'zoom') {
-      var pic = state.photos.get(id);
-      if (pic && validPhoto(pic)) { $('lb-img').src = pic; $('lightbox').hidden = false; }
+      openLightbox(photosOf(id));
     }
   });
   $('notes').addEventListener('click', function (e) {
@@ -1495,6 +1549,7 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
   });
   $('sup-filter').addEventListener('change', function (e) {
     state.sup = e.target.value;
+    pickSupplier(state.sup);
     renderSups();
     renderList();
   });
@@ -1502,6 +1557,7 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
     var b = e.target.closest('[data-supf]');
     if (!b) return;
     state.sup = state.sup === b.dataset.supf ? '' : b.dataset.supf;
+    pickSupplier(state.sup);
     renderSups();
     renderList();
   });
@@ -1533,10 +1589,30 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
   });
   $('ph-cam').addEventListener('click', function () { $('file-cam').click(); });
   $('ph-lib').addEventListener('click', function () { $('file-lib').click(); });
-  $('ph-rm').addEventListener('click', function () { draftPhoto = null; photoDirty = true; renderPhotoField(); });
+  $('ph-grid').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-phrm]');
+    if (!b) return;
+    draftPhotos.splice(Number(b.dataset.phrm), 1);
+    photoDirty = true;
+    renderPhotoField();
+  });
   $('file-cam').addEventListener('change', onPhotoFile);
   $('file-lib').addEventListener('change', onPhotoFile);
+  var lbList = [], lbIdx = 0;
+  function showLb() {
+    $('lb-img').src = lbList[lbIdx];
+    $('lb-nav').hidden = lbList.length < 2;
+    $('lb-n').textContent = (lbIdx + 1) + ' / ' + lbList.length;
+  }
+  function openLightbox(list) {
+    if (!list.length) return;
+    lbList = list; lbIdx = 0; showLb();
+    $('lightbox').hidden = false;
+  }
   $('lightbox').addEventListener('click', function () { $('lightbox').hidden = true; });
+  $('lb-nav').addEventListener('click', function (e) { e.stopPropagation(); });
+  $('lb-prev').addEventListener('click', function () { lbIdx = (lbIdx + lbList.length - 1) % lbList.length; showLb(); });
+  $('lb-next').addEventListener('click', function () { lbIdx = (lbIdx + 1) % lbList.length; showLb(); });
   $('color-chips').addEventListener('click', function (e) {
     var b = e.target.closest('[data-color]');
     if (!b) return;
@@ -1596,6 +1672,7 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
   /* ---------- avvio ---------- */
   render();
   $('export').hidden = false;
+  $('bk-save').hidden = false;
   (window.indexedDB ? idbBackend().catch(function () { return localBackend(); }) : Promise.resolve(localBackend())).then(function (b) {
     backend = b;
     state.mode = b.mode;
