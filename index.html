@@ -198,6 +198,8 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
 .sz-l i, .sz-l b { color: var(--warn); }
 
 .panel { border-top: 1px solid var(--line); padding: 12px 14px 14px; }
+.nw { white-space: nowrap; }
+.mi { vertical-align: -2px; margin-right: 3px; }
 .dates { font-size: 0.78rem; margin: 10px 0 0; }
 .money { display: flex; flex-wrap: wrap; gap: 4px 16px; color: var(--muted); font-size: 0.85rem; margin-bottom: 10px; font-variant-numeric: tabular-nums; }
 .steps { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
@@ -571,6 +573,8 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
   }
   function newId() { return 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); }
 
+  var ICO_TAG = '<svg class="mi" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M3 12.2V4a1 1 0 0 1 1-1h8.2a1 1 0 0 1 .7.3l8.1 8.1a1 1 0 0 1 0 1.4l-7.2 7.2a1 1 0 0 1-1.4 0L3.3 12.9a1 1 0 0 1-.3-.7z"/><circle cx="7.8" cy="7.8" r="1.6" fill="currentColor"/></svg>';
+  var ICO_COST = '<svg class="mi" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M2 3h3l2.6 12.2a1 1 0 0 0 1 .8h9.2a1 1 0 0 0 1-.8L21 7H6"/><circle cx="9.5" cy="20" r="1.5" fill="currentColor"/><circle cx="17.5" cy="20" r="1.5" fill="currentColor"/></svg>';
   var OUTI = '<svg class="star" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M5.6 5.6l12.8 12.8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
   var STAR = '<svg class="star" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>';
   function rcOf(it) {
@@ -1440,7 +1444,9 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
     var thumb = pic
       ? '<button type="button" class="thumb" data-act="zoom" aria-label="Ingrandisci la foto di ' + esc(it.name) + '"><img alt="" src="' + esc(pic) + '">' + (pics.length > 1 ? '<span class="thumb-n">' + pics.length + '</span>' : '') + '</button>'
       : '';
-    var meta = [it.supplier].filter(Boolean).map(esc).join(' · ');
+    var meta = [it.supplier ? '<span class="nw">' + esc(it.supplier) + '</span>' : '',
+      it.price ? '<span class="nw" title="Prezzo di vendita" aria-label="Prezzo di vendita ' + esc(eur2.format(it.price)) + '">' + ICO_TAG + esc(eur2.format(it.price)) + '</span>' : '',
+      it.cost ? '<span class="nw" title="Costo" aria-label="Costo ' + esc(eur2.format(it.cost)) + '">' + ICO_COST + esc(eur2.format(it.cost)) + '</span>' : ''].filter(Boolean).join(' · ');
     var chips = sizesOf(it).map(function (s) {
       var q = Number(it.sizes[s]) || 0;
       return '<span class="sz ' + (q === 0 ? 'sz-z' : q <= 1 ? 'sz-l' : '') + (rc.indexOf(s) >= 0 ? ' sz-r' : '') + '"><b>' + esc(sizeLabel(s)) + '</b><i>' + q + '</i></span>';
@@ -1454,7 +1460,7 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
     if (open) {
       h += '<div class="panel"><div class="money"><span>Vendita ' + (it.price ? eur2.format(it.price) : '–') + '</span>' +
         '<span>Costo ' + (it.cost ? eur2.format(it.cost) : '–') + '</span>' +
-        (it.supplier ? '<span>Fornitore ' + esc(it.supplier) + '</span>' : '') + '</div>' + (it.note ? '<p class="note-txt">' + esc(it.note) + '</p>' : '') + '<div class="steps' + (it.set === 'uni' ? ' steps-uni' : '') + '">';
+        (it.cat ? '<span>Categoria ' + esc(it.cat) + '</span>' : '') + '</div>' + (it.note ? '<p class="note-txt">' + esc(it.note) + '</p>' : '') + '<div class="steps' + (it.set === 'uni' ? ' steps-uni' : '') + '">';
       sizesOf(it).forEach(function (s) {
         var q = Number(it.sizes[s]) || 0, lab = esc(sizeLabel(s));
         h += '<div class="step"><span class="step-l' + (it.set === 'uni' ? ' step-lc' : '') + '">' + lab + '</span>' +
