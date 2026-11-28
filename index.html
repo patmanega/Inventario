@@ -298,6 +298,8 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
 .nsel { all: unset; display: flex; flex-direction: column; gap: 6px; cursor: pointer; box-sizing: border-box; width: 100%; border-radius: 8px; }
 .nsel:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .nrow.sel { background: var(--surface-2); margin: 0 -8px; padding: 12px 8px; border-radius: 10px; }
+.sugg { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+.sugg .chip { background: var(--accent-soft, var(--surface-2)); }
 .nrow p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .nrow small { color: var(--muted); font-size: 0.78rem; }
 .nrow .acts { margin-top: 2px; }
@@ -440,11 +442,11 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
         <datalist id="color-list"></datalist>
       </label>
       <label class="fld full" for="f-cat">Categoria
-        <input id="f-cat" type="text" list="cat-list" autocomplete="off" placeholder="Scegli o scrivi">
+        <input id="f-cat" type="text" autocomplete="off" autocapitalize="sentences" placeholder="Scegli o scrivi">
         <datalist id="cat-list"></datalist>
       </label>
       <label class="fld full" for="f-supplier">Fornitore
-        <input id="f-supplier" type="text" list="sup-list" autocomplete="off" placeholder="Es. Tessitura Rossi">
+        <input id="f-supplier" type="text" autocomplete="off" autocapitalize="words" placeholder="Es. Tessitura Rossi">
         <datalist id="sup-list"></datalist>
       </label>
       <div class="fld full" id="sup-chips" hidden></div>
@@ -1803,6 +1805,43 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
     renderSupChips();
   });
   $('f-supplier').addEventListener('input', renderSupChips);
+  function attachSuggest(inp, getList) {
+    var box = document.createElement('div');
+    box.className = 'sugg'; box.hidden = true;
+    box.setAttribute('role', 'listbox'); box.setAttribute('aria-label', 'Suggerimenti');
+    inp.parentNode.insertBefore(box, inp.nextSibling);
+    function refresh() {
+      var q = inp.value.trim().toLowerCase(), out = [];
+      if (q) {
+        var pre = [], inc = [];
+        getList().forEach(function (x) {
+          var l = String(x).toLowerCase();
+          if (l === q) return;
+          if (l.indexOf(q) === 0) pre.push(x); else if (l.indexOf(q) > 0) inc.push(x);
+        });
+        out = pre.concat(inc).slice(0, 6);
+      }
+      box.hidden = !out.length;
+      box.innerHTML = out.map(function (x) { return '<button type="button" class="chip" role="option" data-sg="' + esc(x) + '">' + esc(x) + '</button>'; }).join('');
+    }
+    inp.addEventListener('input', refresh);
+    inp.addEventListener('focus', refresh);
+    inp.addEventListener('blur', function () { setTimeout(function () { box.hidden = true; }, 250); });
+    box.addEventListener('mousedown', function (e) { e.preventDefault(); });
+    box.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-sg]');
+      if (!b) return;
+      inp.value = b.dataset.sg;
+      inp.dispatchEvent(new Event('input', { bubbles: true }));
+      box.hidden = true;
+    });
+  }
+  attachSuggest($('f-supplier'), knownSuppliers);
+  attachSuggest($('f-cat'), function () {
+    var known = {};
+    CATS.concat(allEntries().map(function (e) { return e.it.cat; })).forEach(function (c) { if (c) known[c] = 1; });
+    return Object.keys(known).sort(function (a, b) { return a.localeCompare(b, 'it'); });
+  });
   $('add-color').addEventListener('click', function () {
     var rows = readUniRows();
     rows.push({ c: '', q: '' });

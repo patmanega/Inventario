@@ -1,5 +1,5 @@
 /* Inventario Capi: copia in memoria per usare l'app senza rete. */
-var CACHE = 'inventario-capi-v13';
+var CACHE = 'inventario-capi-v14';
 var SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', function (e) {
