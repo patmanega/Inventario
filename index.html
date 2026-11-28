@@ -315,6 +315,8 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
 .stat-btn[aria-pressed="true"] { background: var(--warn-soft); }
 .trash-body { overflow-y: auto; padding: 12px 18px 18px; display: flex; flex-direction: column; gap: 8px; -webkit-overflow-scrolling: touch; }
 .trash-empty { margin: 8px 0; color: var(--muted); text-align: center; }
+.tacts { display: flex; gap: 6px; flex: none; }
+.tclear { margin-top: 12px; }
 .trow { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
 .tinfo { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .tinfo b { overflow-wrap: anywhere; }
@@ -438,7 +440,7 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
         <input id="f-sku" type="text" autocomplete="off" autocapitalize="characters" placeholder="CM-0142">
       </label>
       <label class="fld" for="f-color" id="lab-color">Colore
-        <input id="f-color" type="text" list="color-list" autocomplete="off" placeholder="Azzurro">
+        <input id="f-color" type="text" autocomplete="off" autocapitalize="words" placeholder="Azzurro">
         <datalist id="color-list"></datalist>
       </label>
       <label class="fld full" for="f-cat">Categoria
@@ -612,6 +614,7 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
   var ICO_TAG = '<svg class="mi" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M3 12.2V4a1 1 0 0 1 1-1h8.2a1 1 0 0 1 .7.3l8.1 8.1a1 1 0 0 1 0 1.4l-7.2 7.2a1 1 0 0 1-1.4 0L3.3 12.9a1 1 0 0 1-.3-.7z"/><circle cx="7.8" cy="7.8" r="1.6" fill="currentColor"/></svg>';
   var ICO_COST = '<svg class="mi" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M2 3h3l2.6 12.2a1 1 0 0 0 1 .8h9.2a1 1 0 0 0 1-.8L21 7H6"/><circle cx="9.5" cy="20" r="1.5" fill="currentColor"/><circle cx="17.5" cy="20" r="1.5" fill="currentColor"/></svg>';
   var ROI = '<svg class="star" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M20 11a8 8 0 0 0-14-4.5L4 9 M4 4v5h5 M4 13a8 8 0 0 0 14 4.5L20 15 M20 20v-5h-5"/></svg>';
+  var ARCI = '<svg class="star" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M3 4h18v4H3z M5 8v12h14V8 M10 12h4"/></svg>';
   var OUTI = '<svg class="star" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M5.6 5.6l12.8 12.8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
   var STAR = '<svg class="star" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>';
   function rcOf(it) {
@@ -630,7 +633,8 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
     var q = state.q.trim().toLowerCase();
     var arr = allEntries().filter(function (e) {
       var it = e.it, st = stockStatus(it, e.total);
-      if (state.cat && it.cat !== state.cat) return false;
+      if (state.status === 'archive' ? !it.archived : it.archived) return false;
+      if (state.cat === NOCAT ? !!it.cat : (state.cat && it.cat !== state.cat)) return false;
       if (state.sup && (it.supplier || '') !== state.sup) return false;
       if (state.status === 'reorder' && !it.reorder) return false;
       if (state.status === 'priority' && !(it.reorder && it.priority)) return false;
@@ -899,6 +903,18 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
     render();
     schedule(id, next);
   }
+  function toggleArchive(id) {
+    var it = state.items.get(id);
+    if (!it) return;
+    var next = clone(it);
+    if (next.archived) delete next.archived; else next.archived = true;
+    next.updated = Date.now();
+    state.items.set(id, next);
+    expanded.delete(id);
+    render();
+    schedule(id, next);
+    toast(next.archived ? 'Articolo archiviato' : 'Articolo rimesso in elenco', 'Annulla', function () { toggleArchive(id); });
+  }
   function toggleReorder(id) {
     var it = state.items.get(id);
     if (!it) return;
@@ -979,6 +995,12 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
     b.hidden = !n || !state.ready;
     b.textContent = 'Articoli eliminati (' + n + ')';
   }
+  var confirmTrash = null, confirmTrashTimer = null;
+  function armTrash(v) {
+    confirmTrash = v;
+    clearTimeout(confirmTrashTimer);
+    confirmTrashTimer = setTimeout(function () { confirmTrash = null; if (!$('trash-sheet').hidden) renderTrash(); }, 4000);
+  }
   function renderTrash() {
     var arr = [];
     state.trash.forEach(function (e, id) { arr.push({ id: id, e: e }); });
@@ -989,8 +1011,9 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
       var it = x.e.item, when = new Date(Number(x.e.deletedAt) || 0).toLocaleString('it-IT', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
       var meta = [it.sku, it.supplier].filter(Boolean).map(esc).join(' · ');
       return '<div class="trow"><div class="tinfo"><b>' + esc(it.name) + '</b><span>' + (meta ? meta + ' · ' : '') + total(it) + ' pezzi · eliminato ' + esc(when) + '</span></div>' +
-        '<button type="button" class="btn" data-restore="' + esc(x.id) + '">Ripristina</button></div>';
-    }).join('');
+        '<div class="tacts"><button type="button" class="btn" data-restore="' + esc(x.id) + '">Ripristina</button>' +
+        '<button type="button" class="btn btn-danger" data-tdel="' + esc(x.id) + '">' + (confirmTrash === x.id ? 'Conferma' : 'Elimina') + '</button></div></div>';
+    }).join('') + '<div class="acts tclear"><button type="button" class="btn btn-danger" data-tclear="1">' + (confirmTrash === '*' ? 'Tocca per confermare: svuota tutto' : 'Svuota elenco') + '</button></div>';
   }
   function openTrash() {
     renderTrash();
@@ -1020,14 +1043,14 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
     toast('Esempi rimossi');
   }
   function exportCsv() {
-    var rows = [['Codice', 'Articolo', 'Categoria', 'Colore', 'Taglia', 'Quantità', 'Prezzo vendita', 'Costo acquisto', 'Fornitore', 'Note', 'Da riordinare', 'Priorità']];
+    var rows = [['Codice', 'Articolo', 'Categoria', 'Colore', 'Taglia', 'Quantità', 'Prezzo vendita', 'Costo acquisto', 'Fornitore', 'Note', 'Da riordinare', 'Priorità', 'Archiviato']];
     var list = allEntries().sort(function (a, b) { return String(a.it.name).localeCompare(String(b.it.name), 'it'); });
     function eurTxt(n) { return (Number(n) || 0).toFixed(2).replace('.', ','); }
     list.forEach(function (e) {
       sizesOf(e.it).forEach(function (s) {
         var uni = e.it.set === 'uni';
         var colorCell = uni ? (s === 'U' ? (e.it.color || '') : (s === 'Unica' ? '' : s)) : (e.it.color || '');
-        rows.push([e.it.sku || '', e.it.name, e.it.cat || '', colorCell, uni ? 'Unica' : sizeLabel(s), e.it.sizes[s], eurTxt(e.it.price), eurTxt(e.it.cost), e.it.supplier || '', e.it.note || '', (e.it.reorder && (!rcOf(e.it).length || rcOf(e.it).indexOf(s) >= 0)) ? 'Sì' : '', (e.it.reorder && e.it.priority) ? 'Sì' : '']);
+        rows.push([e.it.sku || '', e.it.name, e.it.cat || '', colorCell, uni ? 'Unica' : sizeLabel(s), e.it.sizes[s], eurTxt(e.it.price), eurTxt(e.it.cost), e.it.supplier || '', e.it.note || '', (e.it.reorder && (!rcOf(e.it).length || rcOf(e.it).indexOf(s) >= 0)) ? 'Sì' : '', (e.it.reorder && e.it.priority) ? 'Sì' : '', e.it.archived ? 'Sì' : '']);
       });
     });
     function cell(v) {
@@ -1103,6 +1126,7 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
       used: num(v.used), set: SETS[v.set] ? v.set : 'uni', sizes: sizes, updated: num(v.updated) || Date.now()
     };
     if (num(v.created) > 0) out.created = num(v.created);
+    if (v.archived) out.archived = true;
     return out;
   }
   function restoreBackup(file) {
@@ -1282,7 +1306,7 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
   }
   function buildUni(rows) {
     $('ugrid').innerHTML = rows.map(function (r, i) {
-      return '<div class="urow"><input class="uc" id="uc-' + i + '" type="text" list="color-list" autocomplete="off" placeholder="Colore (es. Rosso)" aria-label="Colore ' + (i + 1) + '" value="' + esc(r.c) + '">' +
+      return '<div class="urow"><input class="uc" id="uc-' + i + '" type="text" autocomplete="off" autocapitalize="words" placeholder="Colore (es. Rosso)" aria-label="Colore ' + (i + 1) + '" value="' + esc(r.c) + '">' +
         '<input class="uq" id="uq-' + i + '" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="Pezzi" aria-label="Pezzi del colore ' + (i + 1) + '" value="' + esc(r.q) + '">' +
         '<button type="button" class="sb" data-rm="' + i + '" aria-label="Rimuovi colore ' + (i + 1) + '">×</button></div>';
     }).join('');
@@ -1434,6 +1458,7 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
     var id = editingId || newId();
     var prevIt = editingId ? state.items.get(editingId) : null;
     it.created = prevIt ? (Number(prevIt.created) || 0) : Date.now();
+    if (prevIt && prevIt.archived) it.archived = true;
     if (!it.created) delete it.created;
     cancelPending(id);
     state.items.set(id, it);
@@ -1463,7 +1488,7 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
 
   /* ---------- disegno ---------- */
   function renderStats() {
-    var list = allEntries(), pcs = 0, val = 0, low = 0;
+    var list = allEntries().filter(function (e) { return !e.it.archived; }), pcs = 0, val = 0, low = 0;
     list.forEach(function (e) {
       pcs += e.total;
       val += (Number(e.it.cost) || 0) * e.total;
@@ -1493,26 +1518,37 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
     $('mode').textContent = state.mode === 'loading' ? 'Caricamento in corso…' : 'Salvato su questo dispositivo, funziona anche senza rete';
   }
   function renderTabs() {
-    var all = allEntries(), low = 0, out = 0;
+    var every = allEntries(), arc = every.filter(function (e) { return e.it.archived; }).length;
+    var all = every.filter(function (e) { return !e.it.archived; }), low = 0, out = 0;
     var pri = 0;
     all.forEach(function (e) { var s = stockStatus(e.it, e.total); if (e.it.reorder) low++; if (e.it.reorder && e.it.priority) pri++; if (s === 'out') out++; });
     var defs = [['all', 'Tutti', all.length], ['reorder', 'Da riordinare', low], ['priority', 'Priorità', pri], ['out', 'Esauriti', out]];
+    if (!arc && state.status === 'archive') state.status = 'all';
+    if (arc) defs.push(['archive', 'Archivio', arc]);
     $('tabs').innerHTML = defs.map(function (d) {
-      var ico = d[0] === 'priority' ? STAR : d[0] === 'out' ? OUTI : d[0] === 'reorder' ? ROI : '', lab = d[0] === 'out' ? 'Esauriti' : d[0] === 'reorder' ? 'Da riordinare' : 'Priorità alta';
+      var ico = d[0] === 'priority' ? STAR : d[0] === 'out' ? OUTI : d[0] === 'reorder' ? ROI : d[0] === 'archive' ? ARCI : '', lab = d[0] === 'out' ? 'Esauriti' : d[0] === 'reorder' ? 'Da riordinare' : d[0] === 'archive' ? 'Archivio' : 'Priorità alta';
       return '<button type="button" class="tab' + (ico ? ' tab-ico' : '') + '" data-status="' + d[0] + '"' + (ico ? ' aria-label="' + lab + '" title="' + lab + '"' : '') + ' aria-pressed="' + (state.status === d[0]) + '">' + (ico || d[1]) + ' <span class="cnt">' + d[2] + '</span></button>';
     }).join('');
   }
+  var NOCAT = '__none__';
   function renderCats() {
-    var seen = {};
-    state.items.forEach(function (it) { if (it.cat) seen[it.cat] = 1; });
+    var seen = {}, none = 0;
+    state.items.forEach(function (it) {
+      if (state.status === 'archive' ? !it.archived : it.archived) return;
+      if (state.status === 'reorder' && !it.reorder) return;
+      if (state.status === 'priority' && !(it.reorder && it.priority)) return;
+      if (state.status === 'out' && total(it) > 0) return;
+      if (it.cat) seen[it.cat] = (seen[it.cat] || 0) + 1; else none++;
+    });
     var cats = Object.keys(seen).sort(function (a, b) { return a.localeCompare(b, 'it'); });
-    if (cats.length < 2 || (state.cat && !seen[state.cat])) state.cat = '';
-    $('cats').hidden = cats.length < 2;
-    $('cats').innerHTML = ['']
-      .concat(cats)
-      .map(function (c) {
-        return '<button type="button" class="chip" data-cat="' + esc(c) + '" aria-pressed="' + (state.cat === c) + '">' + (c ? esc(c) : 'Tutte') + '</button>';
-      }).join('');
+    if (cats.length + (none ? 1 : 0) < 2 || (state.cat === NOCAT && !none) || (state.cat && state.cat !== NOCAT && !seen[state.cat])) state.cat = '';
+    $('cats').hidden = cats.length + (none ? 1 : 0) < 2;
+    function chip(v, label, n) {
+      return '<button type="button" class="chip" data-cat="' + esc(v) + '" aria-pressed="' + (state.cat === v) + '">' + label + (n != null ? ' <span class="cnt">' + n + '</span>' : '') + '</button>';
+    }
+    $('cats').innerHTML = chip('', 'Tutte', null) +
+      cats.map(function (c) { return chip(c, esc(c), seen[c]); }).join('') +
+      (none ? chip(NOCAT, 'Senza categoria', none) : '');
   }
   var supPick = {};
   try { supPick = JSON.parse(localStorage.getItem('inventario-capi-supfilter-v1') || '{}') || {}; } catch (e) { supPick = {}; }
@@ -1525,6 +1561,7 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
     var seen = {}, last = {};
     state.items.forEach(function (it) {
       if (!it.supplier) return;
+      if (state.status === 'archive' ? !it.archived : it.archived) return;
       if (state.status === 'reorder' && !it.reorder) return;
       if (state.status === 'priority' && !(it.reorder && it.priority)) return;
       if (state.status === 'out' && total(it) > 0) return;
@@ -1548,6 +1585,7 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
     }).join('');
     sel.value = inRest ? state.sup : '';
     sel.className = inRest ? 'on' : '';
+    renderCats();
   }
   function fmtDate(t) { return new Date(Number(t)).toLocaleString('it-IT', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }); }
   function cardHtml(e) {
@@ -1557,6 +1595,7 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
     if (it.reorder && it.priority) pills += '<span class="pill pill-pri" role="img" aria-label="Priorità alta" title="Priorità alta">' + STAR + '</span>';
     if (it.reorder) pills += '<span class="pill pill-low">Da riordinare</span>';
     if (!pills) pills = '<span class="pill pill-ok">Disponibile</span>';
+    if (it.archived) pills = '<span class="pill pill-ok">Archiviato</span>' + pills;
     var rc = rcOf(it);
     var pics = photosOf(id), pic = pics[0];
     var thumb = pic
@@ -1594,7 +1633,7 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
           }).join('') + '</div></div>';
       }
       h += '<div class="money dates">' + (Number(it.created) ? '<span>Creato ' + fmtDate(it.created) + '</span>' : '') + (Number(it.updated) ? '<span>Ultima modifica ' + fmtDate(it.updated) + '</span>' : '') + '</div>';
-      h += '<div class="acts"><button type="button" class="btn" data-act="reorder" aria-pressed="' + (it.reorder ? 'true' : 'false') + '">' + (it.reorder ? 'Togli da riordinare' : 'Segna da riordinare') + '</button>' + (it.reorder ? '<button type="button" class="btn btn-star" data-act="priority" aria-label="' + (it.priority ? 'Togli la priorità alta' : 'Segna priorità alta') + '" title="Priorità alta" aria-pressed="' + (it.priority ? 'true' : 'false') + '">' + STAR + '</button>' : '') + '<button type="button" class="btn" data-act="edit">Modifica</button>' +
+      h += '<div class="acts"><button type="button" class="btn" data-act="reorder" aria-pressed="' + (it.reorder ? 'true' : 'false') + '">' + (it.reorder ? 'Togli da riordinare' : 'Segna da riordinare') + '</button>' + (it.reorder ? '<button type="button" class="btn btn-star" data-act="priority" aria-label="' + (it.priority ? 'Togli la priorità alta' : 'Segna priorità alta') + '" title="Priorità alta" aria-pressed="' + (it.priority ? 'true' : 'false') + '">' + STAR + '</button>' : '') + '<button type="button" class="btn" data-act="archive">' + (it.archived ? 'Rimetti in elenco' : 'Archivia') + '</button><button type="button" class="btn" data-act="edit">Modifica</button>' +
         '<button type="button" class="btn btn-danger" data-act="del">' + (confirmDel === id ? 'Tocca per confermare' : 'Elimina') + '</button></div></div>';
     }
     return h + '</article>';
@@ -1636,6 +1675,7 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
     else if (act === 'inc') adjust(id, b.dataset.size, 1);
     else if (act === 'dec') adjust(id, b.dataset.size, -1);
     else if (act === 'reorder') toggleReorder(id);
+    else if (act === 'archive') toggleArchive(id);
     else if (act === 'priority') togglePriority(id);
     else if (act === 'rcolor') toggleRColor(id, b.dataset.size);
     else if (act === 'edit') openSheet(id);
@@ -1706,7 +1746,27 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
   $('trash-sheet').addEventListener('click', function (e) {
     if (e.target.closest('[data-tclose]')) { closeTrash(); return; }
     var b = e.target.closest('[data-restore]');
-    if (b) restoreTrash(b.dataset.restore);
+    if (b) { confirmTrash = null; restoreTrash(b.dataset.restore); return; }
+    var d = e.target.closest('[data-tdel]');
+    if (d) {
+      var id = d.dataset.tdel;
+      if (confirmTrash === id) {
+        confirmTrash = null;
+        state.trash.delete(id); persistTrash(id, null);
+        renderTrashBtn(); toast('Eliminato definitivamente');
+      } else armTrash(id);
+      renderTrash();
+      return;
+    }
+    if (e.target.closest('[data-tclear]')) {
+      if (confirmTrash === '*') {
+        confirmTrash = null;
+        var ids = Array.from(state.trash.keys());
+        ids.forEach(function (id) { state.trash.delete(id); persistTrash(id, null); });
+        renderTrashBtn(); toast('Elenco svuotato');
+      } else armTrash('*');
+      renderTrash();
+    }
   });
   $('f-reorder').addEventListener('change', syncPriority);
   $('rc-chips').addEventListener('click', function (e) {
@@ -1837,6 +1897,40 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
     });
   }
   attachSuggest($('f-supplier'), knownSuppliers);
+  attachSuggest($('f-color'), knownColors);
+  (function () {
+    var box = document.createElement('div'), cur = null;
+    box.className = 'sugg'; box.hidden = true;
+    box.setAttribute('role', 'listbox'); box.setAttribute('aria-label', 'Suggerimenti');
+    function refresh(inp) {
+      var q = inp.value.trim().toLowerCase(), out = [];
+      if (q) {
+        var pre = [], inc = [];
+        knownColors().forEach(function (x) {
+          var l = String(x).toLowerCase();
+          if (l === q) return;
+          if (l.indexOf(q) === 0) pre.push(x); else if (l.indexOf(q) > 0) inc.push(x);
+        });
+        out = pre.concat(inc).slice(0, 6);
+      }
+      cur = inp;
+      var row = inp.closest('.urow');
+      if (out.length && row) row.parentNode.insertBefore(box, row.nextSibling);
+      box.hidden = !out.length;
+      box.innerHTML = out.map(function (x) { return '<button type="button" class="chip" role="option" data-sg="' + esc(x) + '">' + esc(x) + '</button>'; }).join('');
+    }
+    $('ugrid').addEventListener('input', function (e) { if (e.target.classList.contains('uc')) refresh(e.target); });
+    $('ugrid').addEventListener('focusin', function (e) { if (e.target.classList.contains('uc')) refresh(e.target); });
+    $('ugrid').addEventListener('focusout', function () { setTimeout(function () { box.hidden = true; }, 250); });
+    box.addEventListener('mousedown', function (e) { e.preventDefault(); });
+    box.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-sg]');
+      if (!b || !cur) return;
+      cur.value = b.dataset.sg;
+      cur.dispatchEvent(new Event('input', { bubbles: true }));
+      box.hidden = true;
+    });
+  })();
   attachSuggest($('f-cat'), function () {
     var known = {};
     CATS.concat(allEntries().map(function (e) { return e.it.cat; })).forEach(function (c) { if (c) known[c] = 1; });
