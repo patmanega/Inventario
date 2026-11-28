@@ -291,6 +291,16 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
 .backup p { margin: 0; }
 #export { white-space: nowrap; flex: none; }
 .vh2 { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; padding: 0; border: 0; }
+.top-acts { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+.btn-ico { min-width: 44px; padding: 0 11px; position: relative; display: inline-flex; align-items: center; justify-content: center; }
+.bdg { position: absolute; top: -6px; right: -6px; min-width: 18px; height: 18px; border-radius: 9px; padding: 0 5px; background: var(--accent); color: var(--accent-fg); font-size: 0.68rem; font-weight: 700; line-height: 18px; text-align: center; }
+.nrow { display: flex; flex-direction: column; gap: 6px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.nsel { all: unset; display: flex; flex-direction: column; gap: 6px; cursor: pointer; box-sizing: border-box; width: 100%; border-radius: 8px; }
+.nsel:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.nrow.sel { background: var(--surface-2); margin: 0 -8px; padding: 12px 8px; border-radius: 10px; }
+.nrow p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.nrow small { color: var(--muted); font-size: 0.78rem; }
+.nrow .acts { margin-top: 2px; }
 .footbar { display: flex; justify-content: center; margin-top: 20px; }
 .supbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px; }
 .supchips { display: contents; }
@@ -359,7 +369,11 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
       <h1>Inventario</h1>
       <p class="sub" id="mode">Caricamento in corso…</p>
     </div>
-    <button class="btn" id="export" type="button" hidden>Esporta CSV</button>
+    <div class="top-acts">
+      <button class="btn btn-ico" id="notes-open" type="button" aria-label="Note" title="Note"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5 3h11l3 3v15H5z M9 9h6 M9 13h6 M9 17h4"/></svg><span class="bdg" id="notes-n" hidden></span></button>
+      <button class="btn btn-ico" id="to-backup" type="button" aria-label="Vai al backup" title="Vai al backup"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 3v11 M7.5 10l4.5 4.5L16.5 10 M4 18v2h16v-2"/></svg></button>
+      <button class="btn" id="export" type="button" hidden>Esporta CSV</button>
+    </div>
   </header>
 
   <div id="notes"></div>
@@ -381,13 +395,14 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
   <main class="list" id="list"></main>
   <div class="footbar"><button class="btn btn-ghost" id="trash-open" type="button" hidden>Articoli eliminati</button></div>
 
-  <section class="backup" aria-label="Backup dei dati">
+  <section class="backup" id="backup-sec" aria-label="Backup dei dati">
     <h2>Backup dei dati</h2>
     <p>Il backup è un file con tutti gli articoli e le foto. Servono per tenere una copia o per passare i dati tra iPhone, iPad e Windows: salvalo da un dispositivo e ripristinalo sull'altro.</p>
     <div class="acts">
       <button class="btn" id="bk-save" type="button" hidden>Salva backup</button>
       <button class="btn" id="bk-load" type="button">Ripristina backup</button>
     </div>
+    <div class="acts"><button type="button" class="btn btn-ico" id="to-top" aria-label="Torna in alto" title="Torna in alto"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 21V10 M7.5 14L12 9.5 16.5 14 M4 6V4h16v2"/></svg><span style="margin-left:8px;font-weight:600">Torna in alto</span></button></div>
     <input class="vh2" id="bk-file" type="file" accept="application/json,.json" tabindex="-1" aria-hidden="true">
   </section>
 </div>
@@ -494,6 +509,24 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
   </div>
 </div>
 
+<div class="sheet" id="notes-sheet" hidden>
+  <div class="scrim" data-nclose="1"></div>
+  <div class="sform" role="dialog" aria-modal="true" aria-labelledby="notes-title">
+    <div class="sh-head">
+      <h2 id="notes-title">Note</h2>
+      <button type="button" class="btn btn-ghost" data-nclose="1">Chiudi</button>
+    </div>
+    <div class="trash-body">
+      <p class="hint">Appunti liberi, non legati a un articolo: cose da ricordare, ordini da fare, idee.</p>
+      <label class="fld" for="n-text">Nuova nota
+        <textarea id="n-text" rows="3" maxlength="2000" placeholder="Scrivi qui"></textarea>
+      </label>
+      <div class="acts"><button type="button" class="btn btn-primary" id="n-save">Aggiungi nota</button><button type="button" class="btn" id="n-cancel" hidden>Annulla modifica</button></div>
+      <div id="notes-list"></div>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status" hidden></div>
 
 <div class="lightbox" id="lightbox" hidden>
@@ -537,7 +570,7 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
   }
   function clone(x) { return JSON.parse(JSON.stringify(x)); }
 
-  var state = { items: new Map(), photos: new Map(), trash: new Map(), ready: false, mode: 'loading', slow: false, failed: false, q: '', cat: '', sup: '', status: 'all', sort: 'name' };
+  var state = { items: new Map(), photos: new Map(), trash: new Map(), notes: new Map(), ready: false, mode: 'loading', slow: false, failed: false, q: '', cat: '', sup: '', status: 'all', sort: 'name' };
   var backend = null;
   var expanded = new Set();
   var confirmDel = null, confirmTimer = null, toastTimer = null;
@@ -575,6 +608,7 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
 
   var ICO_TAG = '<svg class="mi" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M3 12.2V4a1 1 0 0 1 1-1h8.2a1 1 0 0 1 .7.3l8.1 8.1a1 1 0 0 1 0 1.4l-7.2 7.2a1 1 0 0 1-1.4 0L3.3 12.9a1 1 0 0 1-.3-.7z"/><circle cx="7.8" cy="7.8" r="1.6" fill="currentColor"/></svg>';
   var ICO_COST = '<svg class="mi" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M2 3h3l2.6 12.2a1 1 0 0 0 1 .8h9.2a1 1 0 0 0 1-.8L21 7H6"/><circle cx="9.5" cy="20" r="1.5" fill="currentColor"/><circle cx="17.5" cy="20" r="1.5" fill="currentColor"/></svg>';
+  var ROI = '<svg class="star" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M20 11a8 8 0 0 0-14-4.5L4 9 M4 4v5h5 M4 13a8 8 0 0 0 14 4.5L20 15 M20 20v-5h-5"/></svg>';
   var OUTI = '<svg class="star" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M5.6 5.6l12.8 12.8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
   var STAR = '<svg class="star" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>';
   function rcOf(it) {
@@ -655,6 +689,14 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
     writing.set(key, p);
     return p;
   }
+  function persistNote(id, data) {
+    var key = 'nt:' + id, prev = writing.get(key) || Promise.resolve();
+    var p = prev.then(function () {
+      return data ? backend.setNote(id, data) : backend.delNote(id);
+    }).catch(fail);
+    writing.set(key, p);
+    return p;
+  }
   function persistTrash(id, data) {
     var key = 'tr:' + id, prev = writing.get(key) || Promise.resolve();
     var p = prev.then(function () {
@@ -686,13 +728,17 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
     try { ph = JSON.parse(localStorage.getItem(PKEY) || '{}') || {}; } catch (e) { ph = {}; }
     var TKEY = 'inventario-capi-trash-v1', tr = {};
     try { tr = JSON.parse(localStorage.getItem(TKEY) || '{}') || {}; } catch (e) { tr = {}; }
+    var NKEY = 'inventario-capi-notes-v1', nt = {};
+    try { nt = JSON.parse(localStorage.getItem(NKEY) || '{}') || {}; } catch (e) { nt = {}; }
+    function saveNt() { try { localStorage.setItem(NKEY, JSON.stringify(nt)); } catch (e) {} }
     function saveTr() { try { localStorage.setItem(TKEY, JSON.stringify(tr)); } catch (e) {} }
     return {
       mode: 'local',
-      start: function (cb, onErr, onPh, onTr) {
+      start: function (cb, onErr, onPh, onTr, onNo) {
         cb(new Map(Object.keys(data).map(function (k) { return [k, data[k]]; })));
         onPh(new Map(Object.keys(ph).map(function (k) { return [k, ph[k]]; })));
         if (onTr) onTr(new Map(Object.keys(tr).map(function (k) { return [k, tr[k]]; })));
+        if (onNo) onNo(new Map(Object.keys(nt).map(function (k) { return [k, nt[k]]; })));
       },
       set: function (id, d) { data[id] = d; save(); return Promise.resolve(); },
       del: function (id) { delete data[id]; save(); return Promise.resolve(); },
@@ -707,18 +753,21 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
         return Promise.resolve();
       },
       setTrash: function (id, d) { tr[id] = d; saveTr(); return Promise.resolve(); },
-      delTrash: function (id) { delete tr[id]; saveTr(); return Promise.resolve(); }
+      delTrash: function (id) { delete tr[id]; saveTr(); return Promise.resolve(); },
+      setNote: function (id, d) { nt[id] = d; saveNt(); return Promise.resolve(); },
+      delNote: function (id) { delete nt[id]; saveNt(); return Promise.resolve(); }
     };
   }
   function idbBackend() {
     return new Promise(function (resolve, reject) {
       var req;
-      try { req = indexedDB.open('inventario-capi', 2); } catch (e) { reject(e); return; }
+      try { req = indexedDB.open('inventario-capi', 3); } catch (e) { reject(e); return; }
       req.onupgradeneeded = function () {
         var db = req.result;
         if (!db.objectStoreNames.contains('products')) db.createObjectStore('products');
         if (!db.objectStoreNames.contains('photos')) db.createObjectStore('photos');
         if (!db.objectStoreNames.contains('trash')) db.createObjectStore('trash');
+        if (!db.objectStoreNames.contains('notes')) db.createObjectStore('notes');
       };
       req.onerror = function () { reject(req.error); };
       req.onblocked = function () { reject(new Error('blocked')); };
@@ -745,10 +794,11 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
         }
         resolve({
           mode: 'idb',
-          start: function (cb, onErr, onPh, onTr) {
+          start: function (cb, onErr, onPh, onTr, onNo) {
             readAll('products').then(function (m) { cb(m); return readAll('photos'); })
               .then(function (m) { onPh(m); return readAll('trash'); })
-              .then(function (m) { onTr(m); })
+              .then(function (m) { onTr(m); return readAll('notes'); })
+              .then(function (m) { onNo(m); })
               .catch(function (e) { onErr(e); });
           },
           set: function (id, d) { return run('products', function (s) { s.put(d, id); }); },
@@ -756,7 +806,9 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
           setPhoto: function (id, d) { return run('photos', function (s) { s.put(d, id); }); },
           delPhoto: function (id) { return run('photos', function (s) { s.delete(id); }); },
           setTrash: function (id, d) { return run('trash', function (s) { s.put(d, id); }); },
-          delTrash: function (id) { return run('trash', function (s) { s.delete(id); }); }
+          delTrash: function (id) { return run('trash', function (s) { s.delete(id); }); },
+          setNote: function (id, d) { return run('notes', function (s) { s.put(d, id); }); },
+          delNote: function (id) { return run('notes', function (s) { s.delete(id); }); }
         });
       };
     });
@@ -776,6 +828,55 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
     state.trash = map;
     renderTrashBtn();
     if (!$('trash-sheet').hidden) renderTrash();
+  }
+  var editingNote = null;
+  function onNotes(map) {
+    state.notes = map;
+    renderNotesBtn();
+    if (!$('notes-sheet').hidden) renderNotes2();
+  }
+  function renderNotesBtn() {
+    var n = state.notes.size, b = $('notes-n');
+    b.hidden = !n;
+    b.textContent = String(n);
+  }
+  function renderNotes2() {
+    var arr = [];
+    state.notes.forEach(function (v, id) { arr.push({ id: id, v: v }); });
+    arr.sort(function (a, b) { return (Number(b.v.updated) || 0) - (Number(a.v.updated) || 0); });
+    $('notes-list').innerHTML = arr.length ? arr.map(function (x) {
+      var sel = selNote === x.id;
+      return '<div class="nrow' + (sel ? ' sel' : '') + '"><button type="button" class="nsel" data-nsel="' + esc(x.id) + '" aria-expanded="' + sel + '"><p>' + esc(x.v.text) + '</p><small>' + esc(fmtDate(x.v.updated || x.v.created)) + '</small></button>' +
+        (sel ? '<div class="acts"><button type="button" class="btn" data-nedit="' + esc(x.id) + '">Modifica</button>' +
+        '<button type="button" class="btn btn-danger" data-ndel="' + esc(x.id) + '">' + (confirmNote === x.id ? 'Tocca per confermare' : 'Elimina') + '</button></div>' : '') + '</div>';
+    }).join('') : '<p class="trash-empty">Nessuna nota.</p>';
+    $('n-save').textContent = editingNote ? 'Salva modifica' : 'Aggiungi nota';
+    $('n-cancel').hidden = !editingNote;
+  }
+  var confirmNote = null, confirmNoteTimer = null, selNote = null;
+  function openNotes() {
+    editingNote = null; confirmNote = null; selNote = null;
+    $('n-text').value = '';
+    renderNotes2();
+    $('notes-sheet').hidden = false;
+    document.documentElement.style.overflow = 'hidden';
+  }
+  function closeNotes() {
+    $('notes-sheet').hidden = true;
+    document.documentElement.style.overflow = '';
+  }
+  function saveNote() {
+    var text = $('n-text').value.trim().slice(0, 2000);
+    if (!text) { $('n-text').focus(); return; }
+    var now = Date.now(), id = editingNote || ('n' + now.toString(36) + Math.random().toString(36).slice(2, 5));
+    var old = state.notes.get(id);
+    var v = { text: text, created: old && Number(old.created) ? Number(old.created) : now, updated: now };
+    state.notes.set(id, v);
+    persistNote(id, v);
+    editingNote = null;
+    $('n-text').value = '';
+    renderNotesBtn(); renderNotes2();
+    toast('Nota salvata');
   }
   function onError() {
     state.ready = true;
@@ -975,10 +1076,11 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
     download();
   }
   function saveBackup() {
-    var items = {}, photos = {};
+    var items = {}, photos = {}, notes = {};
+    state.notes.forEach(function (v, id) { notes[id] = v; });
     state.items.forEach(function (it, id) { items[id] = it; });
     state.photos.forEach(function (p, k) { if (state.items.has(baseOf(k))) photos[k] = p; });
-    var json = JSON.stringify({ app: 'inventario-capi', version: 1, exported: new Date().toISOString(), items: items, photos: photos });
+    var json = JSON.stringify({ app: 'inventario-capi', version: 1, exported: new Date().toISOString(), items: items, photos: photos, notes: notes });
     saveFile('backup-inventario-' + today() + '.json', 'application/json', json);
   }
   function cleanItem(v) {
@@ -1022,9 +1124,22 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
         for (var pi = 0; pi < MAXP; pi++) { var ph = d.photos && d.photos[pkey(id, pi)]; if (validPhoto(ph) && ph.length < 400000) arr.push(ph); }
         if (arr.length) setPhotos(id, arr);
       });
+      var nn = 0;
+      if (d.notes && typeof d.notes === 'object') {
+        Object.keys(d.notes).forEach(function (id) {
+          var v = d.notes[id];
+          if (!/^[A-Za-z0-9_-]{1,40}$/.test(id) || !v || typeof v.text !== 'string' || !v.text.trim()) return;
+          var cur = state.notes.get(id), up = Number(v.updated) || Date.now();
+          if (cur && (Number(cur.updated) || 0) >= up) return;
+          var nv = { text: v.text.slice(0, 2000), created: Number(v.created) || up, updated: up };
+          state.notes.set(id, nv); persistNote(id, nv); nn++;
+        });
+        renderNotesBtn();
+      }
       render();
-      var msg = n ? 'Aggiornati ' + n + (n === 1 ? ' articolo' : ' articoli') : (kept ? 'Nessuna novità: hai già i dati più recenti.' : 'Nessun articolo trovato nel file.');
+      var msg = n ? 'Aggiornati ' + n + (n === 1 ? ' articolo' : ' articoli') : (nn ? '' : kept ? 'Nessuna novità: hai già i dati più recenti.' : 'Nessun articolo trovato nel file.');
       if (n && kept) msg += ' (' + kept + ' già aggiornati)';
+      if (nn) msg += (n ? ' e ' + nn : 'Aggiornate ' + nn) + (nn === 1 ? ' nota' : ' note');
       toast(msg);
     };
     r.readAsText(file);
@@ -1380,8 +1495,8 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
     all.forEach(function (e) { var s = stockStatus(e.it, e.total); if (e.it.reorder) low++; if (e.it.reorder && e.it.priority) pri++; if (s === 'out') out++; });
     var defs = [['all', 'Tutti', all.length], ['reorder', 'Da riordinare', low], ['priority', 'Priorità', pri], ['out', 'Esauriti', out]];
     $('tabs').innerHTML = defs.map(function (d) {
-      var ico = d[0] === 'priority' ? STAR : d[0] === 'out' ? OUTI : '';
-      return '<button type="button" class="tab' + (ico ? ' tab-ico' : '') + '" data-status="' + d[0] + '"' + (ico ? ' aria-label="' + (d[0] === 'out' ? 'Esauriti' : 'Priorità alta') + '" title="' + (d[0] === 'out' ? 'Esauriti' : 'Priorità alta') + '"' : '') + ' aria-pressed="' + (state.status === d[0]) + '">' + (ico || d[1]) + ' <span class="cnt">' + d[2] + '</span></button>';
+      var ico = d[0] === 'priority' ? STAR : d[0] === 'out' ? OUTI : d[0] === 'reorder' ? ROI : '', lab = d[0] === 'out' ? 'Esauriti' : d[0] === 'reorder' ? 'Da riordinare' : 'Priorità alta';
+      return '<button type="button" class="tab' + (ico ? ' tab-ico' : '') + '" data-status="' + d[0] + '"' + (ico ? ' aria-label="' + lab + '" title="' + lab + '"' : '') + ' aria-pressed="' + (state.status === d[0]) + '">' + (ico || d[1]) + ' <span class="cnt">' + d[2] + '</span></button>';
     }).join('');
   }
   function renderCats() {
@@ -1548,6 +1663,43 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
     renderList();
   });
   $('trash-open').addEventListener('click', openTrash);
+  $('notes-open').addEventListener('click', openNotes);
+  $('to-backup').addEventListener('click', function () {
+    var el = $('backup-sec');
+    try { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { el.scrollIntoView(); }
+  });
+  $('to-top').addEventListener('click', function () {
+    try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
+  });
+  $('n-save').addEventListener('click', saveNote);
+  $('n-cancel').addEventListener('click', function () { editingNote = null; $('n-text').value = ''; renderNotes2(); });
+  $('notes-sheet').addEventListener('click', function (e) {
+    if (e.target.closest('[data-nclose]')) { closeNotes(); return; }
+    var sl = e.target.closest('[data-nsel]');
+    if (sl) { selNote = selNote === sl.dataset.nsel ? null : sl.dataset.nsel; confirmNote = null; renderNotes2(); return; }
+    var ed = e.target.closest('[data-nedit]');
+    if (ed) {
+      var v = state.notes.get(ed.dataset.nedit);
+      if (v) { editingNote = ed.dataset.nedit; $('n-text').value = v.text; renderNotes2(); $('n-text').focus(); }
+      return;
+    }
+    var dl = e.target.closest('[data-ndel]');
+    if (dl) {
+      var id = dl.dataset.ndel;
+      if (confirmNote === id) {
+        confirmNote = null;
+        state.notes.delete(id); persistNote(id, null);
+        if (editingNote === id) { editingNote = null; $('n-text').value = ''; }
+        selNote = null;
+        renderNotesBtn();
+      } else {
+        confirmNote = id;
+        clearTimeout(confirmNoteTimer);
+        confirmNoteTimer = setTimeout(function () { confirmNote = null; renderNotes2(); }, 4000);
+      }
+      renderNotes2();
+    }
+  });
   $('trash-sheet').addEventListener('click', function (e) {
     if (e.target.closest('[data-tclose]')) { closeTrash(); return; }
     var b = e.target.closest('[data-restore]');
@@ -1677,6 +1829,7 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') return;
     if (!$('lightbox').hidden) { $('lightbox').hidden = true; return; }
+    if (!$('notes-sheet').hidden) { closeNotes(); return; }
     if (!$('trash-sheet').hidden) { closeTrash(); return; }
     if (!$('sheet').hidden) closeSheet();
   });
@@ -1690,7 +1843,7 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
   (window.indexedDB ? idbBackend().catch(function () { return localBackend(); }) : Promise.resolve(localBackend())).then(function (b) {
     backend = b;
     state.mode = b.mode;
-    b.start(onItems, onError, onPhotos, onTrash);
+    b.start(onItems, onError, onPhotos, onTrash, onNotes);
     try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
   });
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
