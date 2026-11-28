@@ -198,7 +198,7 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
 .sz-l i, .sz-l b { color: var(--warn); }
 
 .panel { border-top: 1px solid var(--line); padding: 12px 14px 14px; }
-.dates { font-size: 0.78rem; margin-top: -4px; }
+.dates { font-size: 0.78rem; margin: 10px 0 0; }
 .money { display: flex; flex-wrap: wrap; gap: 4px 16px; color: var(--muted); font-size: 0.85rem; margin-bottom: 10px; font-variant-numeric: tabular-nums; }
 .steps { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
 .step { display: flex; align-items: center; gap: 6px; background: var(--surface-2); border-radius: 12px; padding: 4px; min-width: 0; }
@@ -1440,7 +1440,7 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
     var thumb = pic
       ? '<button type="button" class="thumb" data-act="zoom" aria-label="Ingrandisci la foto di ' + esc(it.name) + '"><img alt="" src="' + esc(pic) + '">' + (pics.length > 1 ? '<span class="thumb-n">' + pics.length + '</span>' : '') + '</button>'
       : '';
-    var meta = [it.supplier, it.color].filter(Boolean).map(esc).join(' · ');
+    var meta = [it.supplier].filter(Boolean).map(esc).join(' · ');
     var chips = sizesOf(it).map(function (s) {
       var q = Number(it.sizes[s]) || 0;
       return '<span class="sz ' + (q === 0 ? 'sz-z' : q <= 1 ? 'sz-l' : '') + (rc.indexOf(s) >= 0 ? ' sz-r' : '') + '"><b>' + esc(sizeLabel(s)) + '</b><i>' + q + '</i></span>';
@@ -1454,7 +1454,7 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
     if (open) {
       h += '<div class="panel"><div class="money"><span>Vendita ' + (it.price ? eur2.format(it.price) : '–') + '</span>' +
         '<span>Costo ' + (it.cost ? eur2.format(it.cost) : '–') + '</span>' +
-        (it.supplier ? '<span>Fornitore ' + esc(it.supplier) + '</span>' : '') + '</div><div class="money dates">' + (Number(it.created) ? '<span>Creato ' + fmtDate(it.created) + '</span>' : '') + (Number(it.updated) ? '<span>Ultima modifica ' + fmtDate(it.updated) + '</span>' : '') + '</div>' + (it.note ? '<p class="note-txt">' + esc(it.note) + '</p>' : '') + '<div class="steps' + (it.set === 'uni' ? ' steps-uni' : '') + '">';
+        (it.supplier ? '<span>Fornitore ' + esc(it.supplier) + '</span>' : '') + '</div>' + (it.note ? '<p class="note-txt">' + esc(it.note) + '</p>' : '') + '<div class="steps' + (it.set === 'uni' ? ' steps-uni' : '') + '">';
       sizesOf(it).forEach(function (s) {
         var q = Number(it.sizes[s]) || 0, lab = esc(sizeLabel(s));
         h += '<div class="step"><span class="step-l' + (it.set === 'uni' ? ' step-lc' : '') + '">' + lab + '</span>' +
@@ -1469,6 +1469,7 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
             return '<button type="button" class="chip" data-act="rcolor" data-size="' + esc(s) + '" aria-pressed="' + (rc.indexOf(s) >= 0) + '">' + esc(sizeLabel(s)) + '</button>';
           }).join('') + '</div></div>';
       }
+      h += '<div class="money dates">' + (Number(it.created) ? '<span>Creato ' + fmtDate(it.created) + '</span>' : '') + (Number(it.updated) ? '<span>Ultima modifica ' + fmtDate(it.updated) + '</span>' : '') + '</div>';
       h += '<div class="acts"><button type="button" class="btn" data-act="reorder" aria-pressed="' + (it.reorder ? 'true' : 'false') + '">' + (it.reorder ? 'Togli da riordinare' : 'Segna da riordinare') + '</button>' + (it.reorder ? '<button type="button" class="btn btn-star" data-act="priority" aria-label="' + (it.priority ? 'Togli la priorità alta' : 'Segna priorità alta') + '" title="Priorità alta" aria-pressed="' + (it.priority ? 'true' : 'false') + '">' + STAR + '</button>' : '') + '<button type="button" class="btn" data-act="edit">Modifica</button>' +
         '<button type="button" class="btn btn-danger" data-act="del">' + (confirmDel === id ? 'Tocca per confermare' : 'Elimina') + '</button></div></div>';
     }
