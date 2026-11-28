@@ -198,6 +198,7 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
 .sz-l i, .sz-l b { color: var(--warn); }
 
 .panel { border-top: 1px solid var(--line); padding: 12px 14px 14px; }
+.dates { font-size: 0.78rem; margin-top: -4px; }
 .money { display: flex; flex-wrap: wrap; gap: 4px 16px; color: var(--muted); font-size: 0.85rem; margin-bottom: 10px; font-variant-numeric: tabular-nums; }
 .steps { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
 .step { display: flex; align-items: center; gap: 6px; background: var(--surface-2); border-radius: 12px; padding: 4px; min-width: 0; }
@@ -986,12 +987,14 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
     if (!Object.keys(sizes).length) return null;
     function t(x, n) { return String(x == null ? '' : x).slice(0, n); }
     function num(x) { var n = Number(x); return isFinite(n) && n >= 0 ? n : 0; }
-    return {
+    var out = {
       name: t(v.name, 200), sku: t(v.sku, 60), cat: t(v.cat, 60), color: t(v.color, 200), supplier: t(v.supplier, 120), note: t(v.note, 1000),
       price: num(v.price), cost: num(v.cost), reorder: !!v.reorder, priority: !!v.reorder && !!v.priority,
       reorderColors: (v.reorder && Array.isArray(v.reorderColors)) ? v.reorderColors.slice(0, 60).map(function (k) { return String(k).slice(0, 40); }) : [],
       used: num(v.used), set: SETS[v.set] ? v.set : 'uni', sizes: sizes, updated: num(v.updated) || Date.now()
     };
+    if (num(v.created) > 0) out.created = num(v.created);
+    return out;
   }
   function restoreBackup(file) {
     var r = new FileReader();
@@ -1307,6 +1310,9 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
       updated: Date.now()
     };
     var id = editingId || newId();
+    var prevIt = editingId ? state.items.get(editingId) : null;
+    it.created = prevIt ? (Number(prevIt.created) || 0) : Date.now();
+    if (!it.created) delete it.created;
     cancelPending(id);
     state.items.set(id, it);
     persist(id, it);
@@ -1421,6 +1427,7 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
     sel.value = inRest ? state.sup : '';
     sel.className = inRest ? 'on' : '';
   }
+  function fmtDate(t) { return new Date(Number(t)).toLocaleString('it-IT', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }); }
   function cardHtml(e) {
     var it = e.it, id = e.id, st = stockStatus(it, e.total), open = expanded.has(id);
     var pills = '';
@@ -1447,7 +1454,7 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
     if (open) {
       h += '<div class="panel"><div class="money"><span>Vendita ' + (it.price ? eur2.format(it.price) : '–') + '</span>' +
         '<span>Costo ' + (it.cost ? eur2.format(it.cost) : '–') + '</span>' +
-        (it.supplier ? '<span>Fornitore ' + esc(it.supplier) + '</span>' : '') + '</div>' + (it.note ? '<p class="note-txt">' + esc(it.note) + '</p>' : '') + '<div class="steps' + (it.set === 'uni' ? ' steps-uni' : '') + '">';
+        (it.supplier ? '<span>Fornitore ' + esc(it.supplier) + '</span>' : '') + '</div><div class="money dates">' + (Number(it.created) ? '<span>Creato ' + fmtDate(it.created) + '</span>' : '') + (Number(it.updated) ? '<span>Ultima modifica ' + fmtDate(it.updated) + '</span>' : '') + '</div>' + (it.note ? '<p class="note-txt">' + esc(it.note) + '</p>' : '') + '<div class="steps' + (it.set === 'uni' ? ' steps-uni' : '') + '">';
       sizesOf(it).forEach(function (s) {
         var q = Number(it.sizes[s]) || 0, lab = esc(sizeLabel(s));
         h += '<div class="step"><span class="step-l' + (it.set === 'uni' ? ' step-lc' : '') + '">' + lab + '</span>' +
