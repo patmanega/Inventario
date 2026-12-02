@@ -199,6 +199,7 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
 
 .panel { border-top: 1px solid var(--line); padding: 12px 14px 14px; }
 .nw { white-space: nowrap; }
+.fld .opt { font-weight: 400; color: var(--muted); font-size: 0.8rem; }
 .mi { vertical-align: -2px; margin-right: 3px; }
 .dates { font-size: 0.78rem; margin: 10px 0 0; }
 .money { display: flex; flex-wrap: wrap; gap: 4px 16px; color: var(--muted); font-size: 0.85rem; margin-bottom: 10px; font-variant-numeric: tabular-nums; }
@@ -304,6 +305,9 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
 .nrow small { color: var(--muted); font-size: 0.78rem; }
 .nrow .acts { margin-top: 2px; }
 .footbar { display: flex; justify-content: center; margin-top: 20px; }
+.fsel { display: flex; gap: 8px; margin: 0 0 10px; }
+.fsel select { flex: 1; min-width: 0; height: 44px; font-size: 16px; font-weight: 600; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); padding: 0 14px; text-overflow: ellipsis; }
+.fsel select.on { border-color: var(--accent); background: var(--accent); color: var(--accent-fg); }
 .supbar { display: flex; flex-wrap: nowrap; gap: 6px; align-items: center; margin-bottom: 8px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
 .supbar::-webkit-scrollbar { display: none; }
 .supchips { display: contents; }
@@ -394,8 +398,10 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
     </select>
   </div>
   <div class="tabs" id="tabs" role="group" aria-label="Stato delle scorte"></div>
-  <div class="cats" id="cats" role="group" aria-label="Categorie"></div>
-  <div class="supbar" id="sups" role="group" aria-label="Fornitori" hidden><div class="supchips" id="sup-chips-f"></div><select id="sup-filter" aria-label="Altri fornitori"></select></div>
+  <div class="fsel" id="fsel" hidden>
+    <select id="cat-filter" aria-label="Filtra per categoria"></select>
+    <select id="sup-filter" aria-label="Filtra per fornitore"></select>
+  </div>
 
   <main class="list" id="list"></main>
   <div class="footbar"><button class="btn btn-ghost" id="trash-open" type="button" hidden>Articoli eliminati</button></div>
@@ -447,8 +453,8 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
         <input id="f-cat" type="text" autocomplete="off" autocapitalize="sentences" placeholder="Scegli o scrivi">
         <datalist id="cat-list"></datalist>
       </label>
-      <label class="fld full" for="f-supplier">Fornitore
-        <input id="f-supplier" type="text" autocomplete="off" autocapitalize="words" placeholder="Es. Tessitura Rossi">
+      <label class="fld full" for="f-supplier">Fornitori <span class="opt">(più di uno: separali con la virgola)</span>
+        <input id="f-supplier" type="text" autocomplete="off" autocapitalize="words" placeholder="Es. Tessitura Rossi, Jeron">
         <datalist id="sup-list"></datalist>
       </label>
       <div class="fld full" id="sup-chips" hidden></div>
@@ -615,6 +621,7 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
   var ICO_COST = '<svg class="mi" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M2 3h3l2.6 12.2a1 1 0 0 0 1 .8h9.2a1 1 0 0 0 1-.8L21 7H6"/><circle cx="9.5" cy="20" r="1.5" fill="currentColor"/><circle cx="17.5" cy="20" r="1.5" fill="currentColor"/></svg>';
   var ROI = '<svg class="star" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M20 11a8 8 0 0 0-14-4.5L4 9 M4 4v5h5 M4 13a8 8 0 0 0 14 4.5L20 15 M20 20v-5h-5"/></svg>';
   var ARCI = '<svg class="star" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M3 4h18v4H3z M5 8v12h14V8 M10 12h4"/></svg>';
+  var CLKI = '<svg class="star" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 7v5l3.5 2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   var OUTI = '<svg class="star" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M5.6 5.6l12.8 12.8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
   var STAR = '<svg class="star" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>';
   function rcOf(it) {
@@ -629,16 +636,32 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
     state.items.forEach(function (it, id) { out.push({ id: id, it: it, total: total(it) }); });
     return out;
   }
+  var RECENT_MS = 7 * 24 * 3600 * 1000;
+  function supsOf(it) {
+    var seen = {}, out = [];
+    String(it && it.supplier || '').split(',').forEach(function (x) {
+      x = x.trim();
+      var k = x.toLowerCase();
+      if (x && !seen[k]) { seen[k] = 1; out.push(x); }
+    });
+    return out;
+  }
+  function inStatusView(it) {
+    if (state.status === 'archive') return !!it.archived;
+    if (it.archived) return false;
+    if (state.status === 'reorder') return !!it.reorder;
+    if (state.status === 'priority') return !!(it.reorder && it.priority);
+    if (state.status === 'out') return stockStatus(it, total(it)) === 'out';
+    if (state.status === 'recent') return (Number(it.updated) || 0) >= Date.now() - RECENT_MS;
+    return true;
+  }
   function visible() {
     var q = state.q.trim().toLowerCase();
     var arr = allEntries().filter(function (e) {
       var it = e.it, st = stockStatus(it, e.total);
-      if (state.status === 'archive' ? !it.archived : it.archived) return false;
+      if (!inStatusView(it)) return false;
       if (state.cat === NOCAT ? !!it.cat : (state.cat && it.cat !== state.cat)) return false;
-      if (state.sup && (it.supplier || '') !== state.sup) return false;
-      if (state.status === 'reorder' && !it.reorder) return false;
-      if (state.status === 'priority' && !(it.reorder && it.priority)) return false;
-      if (state.status === 'out' && st !== 'out') return false;
+      if (state.sup && supsOf(it).indexOf(state.sup) < 0) return false;
       if (q) {
         var hay = [it.name, it.sku, it.color, it.cat, it.supplier, it.note].join(' ').toLowerCase();
         if (hay.indexOf(q) < 0) return false;
@@ -1120,7 +1143,7 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
     function t(x, n) { return String(x == null ? '' : x).slice(0, n); }
     function num(x) { var n = Number(x); return isFinite(n) && n >= 0 ? n : 0; }
     var out = {
-      name: t(v.name, 200), sku: t(v.sku, 60), cat: t(v.cat, 60), color: t(v.color, 200), supplier: t(v.supplier, 120), note: t(v.note, 1000),
+      name: t(v.name, 200), sku: t(v.sku, 60), cat: t(v.cat, 60), color: t(v.color, 200), supplier: t(v.supplier, 240), note: t(v.note, 1000),
       price: num(v.price), cost: num(v.cost), reorder: !!v.reorder, priority: !!v.reorder && !!v.priority,
       reorderColors: (v.reorder && Array.isArray(v.reorderColors)) ? v.reorderColors.slice(0, 60).map(function (k) { return String(k).slice(0, 40); }) : [],
       used: num(v.used), set: SETS[v.set] ? v.set : 'uni', sizes: sizes, updated: num(v.updated) || Date.now()
@@ -1280,27 +1303,35 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
   function knownSuppliers() {
     var map = {};
     state.items.forEach(function (it) {
-      var v = String(it.supplier || '').trim();
-      if (!v) return;
-      var k = v.toLowerCase(), t = usedAt(it);
-      if (!map[k]) map[k] = { name: v, t: t };
-      else if (t > map[k].t) map[k].t = t;
+      var t = usedAt(it);
+      supsOf(it).forEach(function (v) {
+        var k = v.toLowerCase();
+        if (!map[k]) map[k] = { name: v, t: t };
+        else if (t > map[k].t) map[k].t = t;
+      });
     });
     return byRecent(map);
   }
   function canonSupplier(v) {
-    v = String(v || '').trim();
-    if (!v) return '';
-    var lc = v.toLowerCase(), f = knownSuppliers().filter(function (x) { return x.toLowerCase() === lc; });
-    return f.length ? f[0] : v;
+    var known = knownSuppliers(), seen = {}, out = [];
+    String(v || '').split(',').forEach(function (x) {
+      x = x.trim();
+      if (!x) return;
+      var lc = x.toLowerCase();
+      if (seen[lc]) return;
+      seen[lc] = 1;
+      var f = known.filter(function (k) { return k.toLowerCase() === lc; });
+      out.push(f.length ? f[0] : x);
+    });
+    return out.join(', ');
   }
   function renderSupChips() {
-    var box = $('sup-chips'), cur = $('f-supplier').value.trim().toLowerCase(), list = knownSuppliers();
+    var box = $('sup-chips'), cur = String($('f-supplier').value).toLowerCase().split(',').map(function (x) { return x.trim(); }), list = knownSuppliers();
     box.hidden = !list.length;
     box.innerHTML = list.length
-      ? '<span class="chips-l">Fornitori già usati: tocca per scegliere</span><div class="cc-row">' +
+      ? '<span class="chips-l">Fornitori già usati: tocca per scegliere (anche più di uno)</span><div class="cc-row">' +
         list.map(function (x) {
-          return '<button type="button" class="chip" data-sup="' + esc(x) + '" aria-pressed="' + (x.toLowerCase() === cur) + '">' + esc(x) + '</button>';
+          return '<button type="button" class="chip" data-sup="' + esc(x) + '" aria-pressed="' + (cur.indexOf(x.toLowerCase()) >= 0) + '">' + esc(x) + '</button>';
         }).join('') + '</div>'
       : '';
   }
@@ -1522,11 +1553,12 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
     var all = every.filter(function (e) { return !e.it.archived; }), low = 0, out = 0;
     var pri = 0;
     all.forEach(function (e) { var s = stockStatus(e.it, e.total); if (e.it.reorder) low++; if (e.it.reorder && e.it.priority) pri++; if (s === 'out') out++; });
-    var defs = [['all', 'Tutti', all.length], ['reorder', 'Da riordinare', low], ['priority', 'Priorità', pri], ['out', 'Esauriti', out]];
+    var rec = all.filter(function (e) { return (Number(e.it.updated) || 0) >= Date.now() - RECENT_MS; }).length;
+    var defs = [['all', 'Tutti', all.length], ['reorder', 'Da riordinare', low], ['priority', 'Priorità', pri], ['out', 'Esauriti', out], ['recent', 'Ultimi 7 giorni', rec]];
     if (!arc && state.status === 'archive') state.status = 'all';
     if (arc) defs.push(['archive', 'Archivio', arc]);
     $('tabs').innerHTML = defs.map(function (d) {
-      var ico = d[0] === 'priority' ? STAR : d[0] === 'out' ? OUTI : d[0] === 'reorder' ? ROI : d[0] === 'archive' ? ARCI : '', lab = d[0] === 'out' ? 'Esauriti' : d[0] === 'reorder' ? 'Da riordinare' : d[0] === 'archive' ? 'Archivio' : 'Priorità alta';
+      var ico = d[0] === 'priority' ? STAR : d[0] === 'out' ? OUTI : d[0] === 'reorder' ? ROI : d[0] === 'archive' ? ARCI : d[0] === 'recent' ? CLKI : '', lab = d[0] === 'out' ? 'Esauriti' : d[0] === 'reorder' ? 'Da riordinare' : d[0] === 'archive' ? 'Archivio' : d[0] === 'recent' ? 'Inseriti o modificati negli ultimi 7 giorni' : 'Priorità alta';
       return '<button type="button" class="tab' + (ico ? ' tab-ico' : '') + '" data-status="' + d[0] + '"' + (ico ? ' aria-label="' + lab + '" title="' + lab + '"' : '') + ' aria-pressed="' + (state.status === d[0]) + '">' + (ico || d[1]) + ' <span class="cnt">' + d[2] + '</span></button>';
     }).join('');
   }
@@ -1534,21 +1566,22 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
   function renderCats() {
     var seen = {}, none = 0;
     state.items.forEach(function (it) {
-      if (state.status === 'archive' ? !it.archived : it.archived) return;
-      if (state.status === 'reorder' && !it.reorder) return;
-      if (state.status === 'priority' && !(it.reorder && it.priority)) return;
-      if (state.status === 'out' && total(it) > 0) return;
+      if (!inStatusView(it)) return;
       if (it.cat) seen[it.cat] = (seen[it.cat] || 0) + 1; else none++;
     });
     var cats = Object.keys(seen).sort(function (a, b) { return a.localeCompare(b, 'it'); });
     if (cats.length + (none ? 1 : 0) < 2 || (state.cat === NOCAT && !none) || (state.cat && state.cat !== NOCAT && !seen[state.cat])) state.cat = '';
-    $('cats').hidden = cats.length + (none ? 1 : 0) < 2;
-    function chip(v, label, n) {
-      return '<button type="button" class="chip" data-cat="' + esc(v) + '" aria-pressed="' + (state.cat === v) + '">' + label + (n != null ? ' <span class="cnt">' + n + '</span>' : '') + '</button>';
-    }
-    $('cats').innerHTML = chip('', 'Tutte', null) +
-      cats.map(function (c) { return chip(c, esc(c), seen[c]); }).join('') +
-      (none ? chip(NOCAT, 'Senza categoria', none) : '');
+    var cs = $('cat-filter');
+    cs.hidden = cats.length + (none ? 1 : 0) < 2;
+    cs.innerHTML = '<option value="">Categoria: tutte</option>' + cats.map(function (c) {
+      return '<option value="' + esc(c) + '">' + esc(c) + ' (' + seen[c] + ')</option>';
+    }).join('') + (none ? '<option value="' + NOCAT + '">Senza categoria (' + none + ')</option>' : '');
+    cs.value = state.cat;
+    cs.className = state.cat ? 'on' : '';
+    renderFToggle();
+  }
+  function renderFToggle() {
+    $('fsel').hidden = $('cat-filter').hidden && $('sup-filter').hidden;
   }
   var supPick = {};
   try { supPick = JSON.parse(localStorage.getItem('inventario-capi-supfilter-v1') || '{}') || {}; } catch (e) { supPick = {}; }
@@ -1560,31 +1593,23 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
   function renderSups() {
     var seen = {}, last = {};
     state.items.forEach(function (it) {
-      if (!it.supplier) return;
-      if (state.status === 'archive' ? !it.archived : it.archived) return;
-      if (state.status === 'reorder' && !it.reorder) return;
-      if (state.status === 'priority' && !(it.reorder && it.priority)) return;
-      if (state.status === 'out' && total(it) > 0) return;
-      seen[it.supplier] = (seen[it.supplier] || 0) + 1;
-      var t = Math.max(Number(it.used) || 0, Number(it.updated) || 0, Number(supPick[it.supplier]) || 0);
-      if (!last[it.supplier] || t > last[it.supplier]) last[it.supplier] = t;
+      if (!inStatusView(it)) return;
+      supsOf(it).forEach(function (sp) {
+        seen[sp] = (seen[sp] || 0) + 1;
+        var t = Math.max(Number(it.used) || 0, Number(it.updated) || 0, Number(supPick[sp]) || 0);
+        if (!last[sp] || t > last[sp]) last[sp] = t;
+      });
     });
     var list = Object.keys(seen).sort(function (a, b) { return a.localeCompare(b, 'it'); });
     if (list.length < 2 || (state.sup && !seen[state.sup])) state.sup = '';
-    $('sups').hidden = list.length < 2;
-    var recent = list.slice().sort(function (a, b) { return last[b] - last[a] || a.localeCompare(b, 'it'); }).slice(0, 2);
-    var rest = list.filter(function (c) { return recent.indexOf(c) < 0; });
-    $('sup-chips-f').innerHTML = [''].concat(recent).map(function (c) {
-      return '<button type="button" class="chip" data-supf="' + esc(c) + '" aria-pressed="' + (state.sup === c) + '"' + (c ? '' : ' aria-label="Tutti i fornitori" title="Tutti i fornitori"') + '>' +
-        (c ? esc(c) + ' <span class="cnt">' + seen[c] + '</span>' : 'Tutti') + '</button>';
-    }).join('');
-    var sel = $('sup-filter'), inRest = rest.indexOf(state.sup) >= 0;
-    sel.hidden = !rest.length;
-    sel.innerHTML = '<option value="">Altri</option>' + rest.map(function (c) {
+    var sel = $('sup-filter');
+    sel.hidden = list.length < 2;
+    list.sort(function (a, b) { return last[b] - last[a] || a.localeCompare(b, 'it'); });
+    sel.innerHTML = '<option value="">Fornitore: tutti</option>' + list.map(function (c) {
       return '<option value="' + esc(c) + '">' + esc(c) + ' (' + seen[c] + ')</option>';
     }).join('');
-    sel.value = inRest ? state.sup : '';
-    sel.className = inRest ? 'on' : '';
+    sel.value = state.sup;
+    sel.className = state.sup ? 'on' : '';
     renderCats();
   }
   function fmtDate(t) { return new Date(Number(t)).toLocaleString('it-IT', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }); }
@@ -1661,8 +1686,9 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
     renderTabs();
     renderCats();
     renderSups();
+    renderFToggle();
     renderTrashBtn();
-    if (!has) { $('cats').hidden = true; $('sups').hidden = true; }
+    if (!has) $('fsel').hidden = true;
     renderList();
   }
 
@@ -1782,26 +1808,8 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
     renderSups();
     renderList();
   });
-  $('sup-chips-f').addEventListener('click', function (e) {
-    var b = e.target.closest('[data-supf]');
-    if (!b) return;
-    state.sup = state.sup === b.dataset.supf ? '' : b.dataset.supf;
-    pickSupplier(state.sup);
-    renderSups();
-    renderList();
-  });
-  $('stats').addEventListener('click', function (e) {
-    if (!e.target.closest('[data-stat]')) return;
-    state.status = state.status === 'reorder' ? 'all' : 'reorder';
-    renderStats();
-    renderTabs();
-    renderSups();
-    renderList();
-  });
-  $('cats').addEventListener('click', function (e) {
-    var b = e.target.closest('[data-cat]');
-    if (!b) return;
-    state.cat = b.dataset.cat;
+  $('cat-filter').addEventListener('change', function (e) {
+    state.cat = e.target.value;
     renderCats();
     renderList();
   });
@@ -1861,17 +1869,20 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
     var b = e.target.closest('[data-sup]');
     if (!b) return;
     var inp = $('f-supplier');
-    inp.value = inp.value.trim().toLowerCase() === b.dataset.sup.toLowerCase() ? '' : b.dataset.sup;
+    var toks = String(inp.value).split(',').map(function (x) { return x.trim(); }).filter(Boolean), nm = b.dataset.sup, k = nm.toLowerCase();
+    var at = toks.map(function (x) { return x.toLowerCase(); }).indexOf(k);
+    if (at >= 0) toks.splice(at, 1); else toks.push(nm);
+    inp.value = toks.join(', ');
     renderSupChips();
   });
   $('f-supplier').addEventListener('input', renderSupChips);
-  function attachSuggest(inp, getList) {
+  function attachSuggest(inp, getList, multi) {
     var box = document.createElement('div');
     box.className = 'sugg'; box.hidden = true;
     box.setAttribute('role', 'listbox'); box.setAttribute('aria-label', 'Suggerimenti');
     inp.parentNode.insertBefore(box, inp.nextSibling);
     function refresh() {
-      var q = inp.value.trim().toLowerCase(), out = [];
+      var q = (multi ? String(inp.value).split(',').pop() : inp.value).trim().toLowerCase(), out = [];
       if (q) {
         var pre = [], inc = [];
         getList().forEach(function (x) {
@@ -1891,12 +1902,18 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
     box.addEventListener('click', function (e) {
       var b = e.target.closest('[data-sg]');
       if (!b) return;
-      inp.value = b.dataset.sg;
+      if (multi) {
+        var parts = String(inp.value).split(',');
+        parts.pop();
+        parts = parts.map(function (x) { return x.trim(); }).filter(Boolean);
+        parts.push(b.dataset.sg);
+        inp.value = parts.join(', ');
+      } else inp.value = b.dataset.sg;
       inp.dispatchEvent(new Event('input', { bubbles: true }));
       box.hidden = true;
     });
   }
-  attachSuggest($('f-supplier'), knownSuppliers);
+  attachSuggest($('f-supplier'), knownSuppliers, true);
   attachSuggest($('f-color'), knownColors);
   (function () {
     var box = document.createElement('div'), cur = null;
