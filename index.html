@@ -305,6 +305,9 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
 .nrow small { color: var(--muted); font-size: 0.78rem; }
 .nrow .acts { margin-top: 2px; }
 .footbar { display: flex; justify-content: center; margin-top: 20px; }
+.recentbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 0 10px; color: var(--muted); font-size: 0.88rem; font-weight: 600; }
+.recentbar input { width: 64px; height: 40px; text-align: center; font-size: 16px; font-weight: 700; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); padding: 0 6px; }
+.rd-b { min-width: 40px; height: 40px; padding: 0; font-size: 1.2rem; line-height: 1; }
 .fsel { display: flex; gap: 8px; margin: 0 0 10px; }
 .fsel select { flex: 1; min-width: 0; height: 44px; font-size: 16px; font-weight: 600; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); padding: 0 14px; text-overflow: ellipsis; }
 .fsel select.on { border-color: var(--accent); background: var(--accent); color: var(--accent-fg); }
@@ -398,6 +401,13 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
     </select>
   </div>
   <div class="tabs" id="tabs" role="group" aria-label="Stato delle scorte"></div>
+  <div class="recentbar" id="recentbar" hidden>
+    <span>Ultimi</span>
+    <button type="button" class="btn rd-b" id="rd-minus" aria-label="Un giorno in meno">−</button>
+    <input id="rd" type="number" inputmode="numeric" min="1" max="365" step="1" aria-label="Numero di giorni">
+    <button type="button" class="btn rd-b" id="rd-plus" aria-label="Un giorno in più">+</button>
+    <span>giorni</span>
+  </div>
   <div class="fsel" id="fsel" hidden>
     <select id="cat-filter" aria-label="Filtra per categoria"></select>
     <select id="sup-filter" aria-label="Filtra per fornitore"></select>
@@ -642,7 +652,10 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
     state.items.forEach(function (it, id) { out.push({ id: id, it: it, total: total(it) }); });
     return out;
   }
-  var RECENT_MS = 7 * 24 * 3600 * 1000;
+  var RD_KEY = 'inventario-capi-recent-v1';
+  var recentDays = 7;
+  try { var rdv = parseInt(localStorage.getItem(RD_KEY), 10); if (rdv >= 1 && rdv <= 365) recentDays = rdv; } catch (e) {}
+  function recentMs() { return recentDays * 24 * 3600 * 1000; }
   function supsOf(it) {
     var seen = {}, out = [];
     String(it && it.supplier || '').split(',').forEach(function (x) {
@@ -658,7 +671,7 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
     if (state.status === 'reorder') return !!it.reorder;
     if (state.status === 'priority') return !!(it.reorder && it.priority);
     if (state.status === 'out') return stockStatus(it, total(it)) === 'out';
-    if (state.status === 'recent') return (Number(it.updated) || 0) >= Date.now() - RECENT_MS;
+    if (state.status === 'recent') return (Number(it.updated) || 0) >= Date.now() - recentMs();
     return true;
   }
   function visible() {
@@ -1559,14 +1572,16 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
     var all = every.filter(function (e) { return !e.it.archived; }), low = 0, out = 0;
     var pri = 0;
     all.forEach(function (e) { var s = stockStatus(e.it, e.total); if (e.it.reorder) low++; if (e.it.reorder && e.it.priority) pri++; if (s === 'out') out++; });
-    var rec = all.filter(function (e) { return (Number(e.it.updated) || 0) >= Date.now() - RECENT_MS; }).length;
+    var rec = all.filter(function (e) { return (Number(e.it.updated) || 0) >= Date.now() - recentMs(); }).length;
     var defs = [['all', 'Tutti', all.length], ['reorder', 'Da riordinare', low], ['priority', 'Priorità', pri], ['out', 'Esauriti', out], ['recent', 'Ultimi 7 giorni', rec]];
     if (!arc && state.status === 'archive') state.status = 'all';
     if (arc) defs.push(['archive', 'Archivio', arc]);
     $('tabs').innerHTML = defs.map(function (d) {
-      var ico = d[0] === 'all' ? ALLI : d[0] === 'priority' ? STAR : d[0] === 'out' ? OUTI : d[0] === 'reorder' ? ROI : d[0] === 'archive' ? ARCI : d[0] === 'recent' ? CLKI : '', lab = d[0] === 'all' ? 'Tutti gli articoli' : d[0] === 'out' ? 'Esauriti' : d[0] === 'reorder' ? 'Da riordinare' : d[0] === 'archive' ? 'Archivio' : d[0] === 'recent' ? 'Inseriti o modificati negli ultimi 7 giorni' : 'Priorità alta';
+      var ico = d[0] === 'all' ? ALLI : d[0] === 'priority' ? STAR : d[0] === 'out' ? OUTI : d[0] === 'reorder' ? ROI : d[0] === 'archive' ? ARCI : d[0] === 'recent' ? CLKI : '', lab = d[0] === 'all' ? 'Tutti gli articoli' : d[0] === 'out' ? 'Esauriti' : d[0] === 'reorder' ? 'Da riordinare' : d[0] === 'archive' ? 'Archivio' : d[0] === 'recent' ? 'Inseriti o modificati negli ultimi ' + recentDays + (recentDays === 1 ? ' giorno' : ' giorni') : 'Priorità alta';
       return '<button type="button" class="tab' + (ico ? ' tab-ico' : '') + '" data-status="' + d[0] + '"' + (ico ? ' aria-label="' + lab + '" title="' + lab + '"' : '') + ' aria-pressed="' + (state.status === d[0]) + '">' + (ico || d[1]) + ' <span class="cnt">' + d[2] + '</span></button>';
     }).join('');
+    $('recentbar').hidden = state.status !== 'recent';
+    if (document.activeElement !== $('rd')) $('rd').value = String(recentDays);
   }
   var NOCAT = '__none__';
   function renderCats() {
@@ -1737,6 +1752,21 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
     renderSups();
     renderList();
   });
+  function setRecent(n) {
+    n = Math.max(1, Math.min(365, Math.round(n)));
+    recentDays = n;
+    try { localStorage.setItem(RD_KEY, String(n)); } catch (e) {}
+    renderTabs();
+    renderSups();
+    renderList();
+  }
+  $('rd').addEventListener('input', function (e) {
+    var n = parseInt(e.target.value, 10);
+    if (n >= 1) setRecent(n);
+  });
+  $('rd').addEventListener('blur', function () { $('rd').value = String(recentDays); });
+  $('rd-minus').addEventListener('click', function () { setRecent(recentDays - 1); $('rd').value = String(recentDays); });
+  $('rd-plus').addEventListener('click', function () { setRecent(recentDays + 1); $('rd').value = String(recentDays); });
   $('trash-open').addEventListener('click', openTrash);
   $('notes-open').addEventListener('click', openNotes);
   $('to-backup').addEventListener('click', function () {
