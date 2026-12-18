@@ -308,6 +308,7 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
 .recentbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 0 10px; color: var(--muted); font-size: 0.88rem; font-weight: 600; }
 .recentbar input { width: 64px; height: 40px; text-align: center; font-size: 16px; font-weight: 700; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); padding: 0 6px; }
 .rd-b { min-width: 40px; height: 40px; padding: 0; font-size: 1.2rem; line-height: 1; }
+.reorderbar { display: flex; margin: 0 0 10px; }
 .fsel { display: flex; gap: 8px; margin: 0 0 10px; }
 .fsel select { flex: 1; min-width: 0; height: 44px; font-size: 16px; font-weight: 600; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); padding: 0 14px; text-overflow: ellipsis; }
 .fsel select.on { border-color: var(--accent); background: var(--accent); color: var(--accent-fg); }
@@ -407,6 +408,9 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
     <input id="rd" type="number" inputmode="numeric" min="1" max="365" step="1" aria-label="Numero di giorni">
     <button type="button" class="btn rd-b" id="rd-plus" aria-label="Un giorno in più">+</button>
     <span>giorni</span>
+  </div>
+  <div class="reorderbar" id="reorderbar" hidden>
+    <button type="button" class="btn btn-danger" id="clear-reorder"></button>
   </div>
   <div class="fsel" id="fsel" hidden>
     <select id="cat-filter" aria-label="Filtra per categoria"></select>
@@ -1684,7 +1688,56 @@ h1 { font-family: var(--f-display); font-size: clamp(1.7rem, 5vw, 2.3rem); line-
     }
     return h + '</article>';
   }
+  var confirmClear = false, confirmClearTimer = null;
+  function reorderTargets() {
+    return visible().filter(function (e) { return e.it.reorder; });
+  }
+  function renderReorderBar() {
+    var on = state.status === 'reorder', n = on ? reorderTargets().length : 0;
+    $('reorderbar').hidden = !on || !n;
+    if (!on || !n) { confirmClear = false; return; }
+    $('clear-reorder').textContent = confirmClear
+      ? 'Tocca per confermare: togli a ' + n + (n === 1 ? ' articolo' : ' articoli')
+      : 'Togli «da riordinare» a tutti (' + n + ')';
+  }
+  function clearReorderAll() {
+    var t = reorderTargets(), prev = [], now = Date.now();
+    if (!t.length) return;
+    t.forEach(function (e) {
+      prev.push({ id: e.id, it: e.it });
+      var next = clone(e.it);
+      next.reorder = false; next.priority = false; next.reorderColors = [];
+      next.updated = now;
+      state.items.set(e.id, next);
+      schedule(e.id, next);
+    });
+    confirmClear = false;
+    render();
+    toast('Tolto «da riordinare» a ' + prev.length + (prev.length === 1 ? ' articolo' : ' articoli'), 'Annulla', function () {
+      prev.forEach(function (x) {
+        var cur = state.items.get(x.id);
+        if (!cur) return;
+        var back = clone(x.it);
+        back.updated = Date.now();
+        state.items.set(x.id, back);
+        schedule(x.id, back);
+      });
+      render();
+    });
+  }
+  $('clear-reorder').addEventListener('click', function () {
+    if (!confirmClear) {
+      confirmClear = true;
+      clearTimeout(confirmClearTimer);
+      confirmClearTimer = setTimeout(function () { confirmClear = false; renderReorderBar(); }, 4000);
+      renderReorderBar();
+      return;
+    }
+    clearTimeout(confirmClearTimer);
+    clearReorderAll();
+  });
   function renderList() {
+    renderReorderBar();
     var el = $('list');
     if (!state.ready) { el.innerHTML = '<div class="empty"><p>Carico l’inventario…</p></div>'; return; }
     if (state.items.size === 0) {
